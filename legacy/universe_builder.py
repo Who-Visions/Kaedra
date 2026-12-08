@@ -1,11 +1,13 @@
+# Migrated to Muse Native — legacy, not on any import path.
 import argparse
 import asyncio
-from google import genai
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 
 from kaedra.core.config import PROJECT_ID, MODELS, DEFAULT_MODEL, LIFX_TOKEN
 from kaedra.core.models import AudioConfig, SessionConfig
 from kaedra.core.prompts import VOICE_SYSTEM_PROMPT
 from kaedra.core.engine import ConversationManager, KaedraVoiceEngine
+from kaedra.services.prompt import PromptService
 from kaedra.services.mic import MicrophoneService
 from kaedra.services.tts import TTSService
 from kaedra.services.lifx import LIFXService
@@ -48,9 +50,9 @@ Be bold, creative, and precise.
 """ + VOICE_SYSTEM_PROMPT
 
         model_name = MODELS.get(args.model, MODELS.get(DEFAULT_MODEL))
-        client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
-        
-        conversation = ConversationManager(client, model_name, session_config, UNIVERSE_PROMPT)
+        conversation = ConversationManager(
+            PromptService(), model_name, session_config, UNIVERSE_PROMPT
+        )
 
         engine = KaedraVoiceEngine(
             mic=mic,

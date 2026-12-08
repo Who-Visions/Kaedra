@@ -1,86 +1,63 @@
 """
-🧠 LoreCacheManager - Gemini Context Caching
-Caches large World Bible contexts to reduce latency and cost.
-Pattern: https://github.com/google-gemini/cookbook/blob/main/quickstarts/Caching.ipynb
+🧠 LoreCacheManager — Muse Native edition.
+
+Was: Gemini Context Caching (client.caches.create/list/delete/update).
+There is NO native context-caching API on this box — the Muse Native
+client has no caches surface, and a server-side cache name would be a
+lie: callers that got a name back would skip injecting the World Bible
+into context and the model would never see it.
+
+So this manager is honest: get_or_create_cache() always returns None,
+which is the signal every caller already treats as "cache failed, fall
+back to direct injection" (see StoryEngine.load_world_bible). The
+content is injected directly instead — the local engine is a free lane,
+so the token cost the cache used to save is $0 anyway. The class and
+method names are unchanged so callers keep working.
 """
 import hashlib
 from typing import Optional
-from google.genai import types
-from kaedra.core.config import get_gemini_client
+
+from kaedra.core.muse_native import get_muse_client
 from kaedra.story.config import FLASH_MODEL
 from kaedra.story.ui import log
 
+
 class LoreCacheManager:
-    """Manages Gemini Context Caches for World Bibles."""
-    
+    """No-op cache manager: no native context-caching API exists."""
+
     def __init__(self, model: str = FLASH_MODEL):
-        self.client = get_gemini_client()
+        self.client = get_muse_client()
         self.model = model
-        self._cache_map = {} # Cache name by bible hash
+        self._cache_map = {}  # bible hash -> None (record of hashes seen)
 
     def _get_bible_hash(self, content: str) -> str:
         """Generate a stable hash for the bible content."""
         return hashlib.sha256(content.encode('utf-8')).hexdigest()
 
-    def get_or_create_cache(self, content: str, system_instruction: str, 
+    def get_or_create_cache(self, content: str, system_instruction: str,
                             ttl_seconds: int = 3600) -> Optional[str]:
         """
-        Returns a cache name for the given content. 
-        Creates a new one if it doesn't exist or is expired.
+        Always returns None: no native context cache exists, so callers
+        fall back to injecting the content directly into context.
         """
         bible_hash = self._get_bible_hash(content + system_instruction)
-        
-        # Check active caches
-        try:
-            active_caches = list(self.client.caches.list())
-            for cache in active_caches:
-                # We store the hash in the display_name or metadata if possible
-                # For now, let's use display_name for simplicity in discovery
-                if cache.display_name == f"lore_cache_{bible_hash[:16]}":
-                    log.info("Using existing context cache: %s", cache.name)
-                    return cache.name
-        except Exception as e: # pylint: disable=broad-exception-caught
-            log.warning("Failed to list caches: %s", e)
-
-        # Create new cache
-        log.info("Creating new context cache for %d chars...", len(content))
-        try:
-            # Note: Content must be at least 32,768 tokens for caching to be beneficial/allowed on some models
-            # but we'll try anyway or handle the error
-            cache_config = types.CreateCachedContentConfig(
-                display_name=f"lore_cache_{bible_hash[:16]}",
-                contents=[types.Content(role="user", parts=[types.Part(text=content)])],
-                system_instruction=system_instruction,
-                ttl=f"{ttl_seconds}s",
-            )
-            new_cache = self.client.caches.create(
-                model=self.model,
-                config=cache_config,
-            )
-            return new_cache.name
-        except Exception as e: # pylint: disable=broad-exception-caught
-            log.error("Failed to create context cache: %s", e)
-            return None
+        self._cache_map[bible_hash] = None
+        log.info(
+            "No native context cache — World Bible (%d chars) will be "
+            "injected directly instead.", len(content))
+        return None
 
     def delete_cache(self, name: str):
-        """Manually delete a cache."""
-        try:
-            self.client.caches.delete(name=name)
-            log.info(f"Deleted cache: {name}")
-        except Exception as e:
-            log.error(f"Failed to delete cache {name}: {e}")
+        """No-op: there is no server-side cache to delete."""
+        log.info("No native context cache to delete: %s", name)
 
     def refresh_ttl(self, name: str, ttl_seconds: int = 3600):
-        """Update TTL for an existing cache."""
-        try:
-            self.client.caches.update(
-                name=name,
-                config=types.UpdateCachedContentConfig(ttl=f"{ttl_seconds}s")
-            )
-        except Exception as e:
-            log.error(f"Failed to update TTL for {name}: {e}")
+        """No-op: there is no server-side cache TTL to refresh."""
+        log.info("No native context cache TTL to refresh: %s", name)
+
 
 _MANAGER = None
+
 
 def get_cache_manager() -> LoreCacheManager:
     global _MANAGER

@@ -1,3 +1,4 @@
+# Migrated to Muse Native — legacy, not on any import path.
 """
 Kaedra Voice Engine with Chatterbox TTS (Streaming Edition)
 Streams conversation using local Chatterbox TTS with sentence-level buffering.
@@ -34,8 +35,9 @@ import numpy as np
 import sounddevice as sd
 import torch
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import (
+    Client, get_muse_client, types, map_model, MuseNativeUnavailable, MODEL_NAME,
+)
 
 from kaedra.core.config import PROJECT_ID
 from kaedra.services.mic import MicrophoneService
@@ -66,7 +68,6 @@ from rich import box
 # CONFIGURATION
 # -----------------------------------------------------------------------------
 
-MODEL_NAME = "gemini-3-flash-preview"
 SAMPLE_RATE = 24000
 SENTENCE_ENDINGS = re.compile(r'(?<=[.?!])\s+')
 
@@ -172,7 +173,7 @@ class KaedraDashboard:
 
 
 class ChatterboxVoiceEngine:
-    def __init__(self, mic: MicrophoneService, tts: ChatterboxGenerator, client: genai.Client):
+    def __init__(self, mic: MicrophoneService, tts: ChatterboxGenerator, client: Client):
         self.mic = mic
         self.tts = tts
         self.client = client
@@ -225,15 +226,18 @@ class ChatterboxVoiceEngine:
             "search_memory": search_memory
         }
 
-        self.chat = client.aio.chats.create(
-            model=MODEL_NAME,
-            config=types.GenerateContentConfig(
-                system_instruction=VOICE_SYSTEM_PROMPT + "\n\nYou have access to a 'search_memory' tool. Use it to check for Wispr Flow transcripts or billing reports. You are automatically synced with these sources.",
-                temperature=1.0,  # Gemini 3 recommendation - do not change
-                thinking_config=types.ThinkingConfig(thinking_level="low"),  # Fast responses for chat
-                tools=tools
-            )
+        # NOTE: the old `client.aio.chats.create(...)` session is gone —
+        # the Muse Native client has no chat-session object, and this
+        # session was never used (all generation goes through
+        # client.aio.models.generate_content_stream below). The config
+        # is kept for reference; history is carried per-call.
+        self.chat_config = types.GenerateContentConfig(
+            system_instruction=VOICE_SYSTEM_PROMPT + "\n\nYou have access to a 'search_memory' tool. Use it to check for Wispr Flow transcripts or billing reports. You are automatically synced with these sources.",
+            temperature=1.0,
+            thinking_config=types.ThinkingConfig(thinking_level="low"),  # Fast responses for chat
+            tools=tools,
         )
+        self.chat = None  # No native chat-session object; see note above.
         
         self.audio_level_threshold = 500  # Initial VAD threshold
         
@@ -362,14 +366,14 @@ class ChatterboxVoiceEngine:
 
             prompt = f"Respond naturally based on context. Keep it concise.{context_str}"
             
-            self.dashboard.console.print("[dim]Gemini 3 Direct Call (thinking_level=low)...[/dim]")
+            self.dashboard.console.print("[dim]Muse Native Direct Call (thinking_level=low)...[/dim]")
             
             # Build full prompt with system instruction and current time (direct API pattern from cookbook)
             current_time = datetime.now(ZoneInfo("America/New_York")).strftime("%I:%M%p %Z on %A, %B %d, %Y")
             full_prompt = VOICE_SYSTEM_PROMPT + f"\n\n[CURRENT TIME: {current_time}]\n\n" + prompt
             
             # Direct model call - matching Gemini Cookbook pattern
-            self.dashboard.console.print("[dim]→ Sending to Gemini...[/dim]")
+            self.dashboard.console.print("[dim]→ Sending to Muse Native...[/dim]")
             try:
                 response_stream = await self.client.aio.models.generate_content_stream(
                     model=MODEL_NAME,
@@ -384,7 +388,7 @@ class ChatterboxVoiceEngine:
                 )
             except Exception as stream_error:
                 self.dashboard.console.print(f"[red]Stream Error: {stream_error}[/red]")
-                logging.error(f"Gemini Stream Error: {stream_error}")
+                logging.error(f"Muse Native Stream Error: {stream_error}")
                 return
                 
             self.dashboard.console.print("[dim]→ Stream connected, receiving...[/dim]")
@@ -639,7 +643,7 @@ class ChatterboxVoiceEngine:
             self.dashboard.update("Analyzing...", "yellow")
             
             # Direct model call - matching working voice pattern
-            self.dashboard.console.print("[dim]Gemini 3 Direct Call (Text Mode)...[/dim]")
+            self.dashboard.console.print("[dim]Muse Native Direct Call (Text Mode)...[/dim]")
             response_stream = await self.client.aio.models.generate_content_stream(
                 model=MODEL_NAME,
                 contents=[full_prompt],
@@ -752,7 +756,7 @@ async def main():
     print("Initializing...")
     
     # 1. Client
-    client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    client = get_muse_client()
     
     # 2. Mic
     mic = MicrophoneService()

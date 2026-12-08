@@ -19,14 +19,13 @@ from fastapi.staticfiles import StaticFiles
 # except ImportError:
 #     pass
 
-import firebase_admin
-from firebase_admin import credentials
+from kaedra.core.local_store import LocalStore
 
 # Global Config Import (Moved up for init)
 from kaedra.core.config import PROJECT_ID, LOCATION, MODEL_LOCATION, AGENT_RESOURCE_NAME, KAEDRA_HOME
 
 # -------------------------------------------------------------------------
-# LAZY FIREBASE INITIALIZATION (Reduces cold start from 60s to ~5s)
+# LOCAL STORE (replaces Firebase/Firestore — no Google credentials)
 # -------------------------------------------------------------------------
 _firebase_initialized = False
 _cred = None
@@ -34,59 +33,26 @@ db = None
 db_memory = None
 
 def _ensure_firebase():
-    """Lazy init Firebase on first use, not at import time."""
+    """Lazy init the local document store (kept name for call compat)."""
     global _firebase_initialized, _cred, db, db_memory
-    
+
     if _firebase_initialized:
         return
-    
-    try:
-        sa_path = Path("kaedra/secrets/service_account.json")
-        if sa_path.exists():
-            _cred = credentials.Certificate(str(sa_path))
-            firebase_admin.initialize_app(_cred)
-            from google.cloud import firestore as gc_firestore
-            creds = _cred.get_credential()
-        else:
-            # Fallback to Application Default Credentials (Production Cloud)
-            print(f"[!] service_account.json not found. Attempting Application Default Credentials...")
-            firebase_admin.initialize_app()
-            from google.cloud import firestore as gc_firestore
-            creds = None # Client will pick up ADC automatically
-        
-        # 1. Chat DB
-        db = gc_firestore.Client(
-            project=PROJECT_ID,
-            credentials=creds,
-            database="kaedra-chat"
-        )
-        
-        # 2. Memory DB
-        try:
-            db_memory = gc_firestore.Client(
-                project=PROJECT_ID,
-                credentials=creds,
-                database="kaedra-memory"
-            )
-            print(f"[+] Firebase lazy-init: Chat & Memory databases connected.")
-        except Exception as e_mem:
-            print(f"[!] Failed to connect to kaedra-memory: {e_mem}")
-            db_memory = None
-            
-    except Exception as e:
-        print(f"[!] Firebase init failed: {e}")
-        db = None
-        db_memory = None
-    
+
+    # No Firebase, no Firestore, no service account, no ADC.
+    # Sessions + memory live in the local in-memory store.
+    db = LocalStore()
+    db_memory = db
+    print("[+] Local store init: sessions & memory (Muse Native, no Firebase).")
     _firebase_initialized = True
 
 def get_db():
-    """Get Firestore Chat DB (lazy init)."""
+    """Get local Chat DB (lazy init)."""
     _ensure_firebase()
     return db
 
 def get_db_memory():
-    """Get Firestore Memory DB (lazy init)."""
+    """Get local Memory DB (lazy init)."""
     _ensure_firebase()
     return db_memory
 
@@ -125,16 +91,16 @@ from kaedra.api.app_state import state, AppState
 # PROJECT_ID etc already imported above
 from kaedra.core.tools import FreeToolsRegistry
 try:
-    from kaedra.core.google_tools import GOOGLE_TOOLS
+    from kaedra.core.muse_tools import MUSE_TOOLS
 except ImportError:
-    GOOGLE_TOOLS = {}
+    MUSE_TOOLS = {}
 
 # Service metadata
 SERVICE_NAME = "kaedra-shadow-tactician"
 SERVICE_ICON = "🌑"
 SERVICE_ROLE = "Shadow Tactician"
 SERVICE_DESCRIPTION = "Strategic intelligence partner for Who Visions LLC. Speaks authentic AAVE, thinks tactically, orchestrates multi-agent operations."
-CLOUD_RUN_URL = "https://kaedra-69017097813.us-central1.run.app"
+CLOUD_RUN_URL = "http://127.0.0.1:8080"
 
 app = FastAPI(
     title="Kaedra API",
@@ -213,10 +179,8 @@ A2A_CARD = {
     "capabilities": [
         "strategic_planning",
         "narrative_design",
-        "visual_generation",
         "autonomous_reasoning",
-        "global_routing_optimized",
-        "gemini-3-native-thinking",
+        "muse-native",
         "multi_agent_collaboration"
     ],
     "endpoints": {
@@ -397,7 +361,7 @@ class OpenAIMessage(BaseModel):
     content: Union[str, List[Any]]
 
 class OpenAIChatCompletionRequest(BaseModel):
-    model: Optional[str] = "gemini-3-flash-preview"
+    model: Optional[str] = "muse-native/gemma3:1b"
     messages: List[OpenAIMessage]
     temperature: Optional[float] = 0.7
     stream: Optional[bool] = False
@@ -418,7 +382,7 @@ class OpenAIChatCompletionResponse(BaseModel):
 # Fleet Request Models
 class GenerateRequest(BaseModel):
     prompt: str
-    model: Optional[str] = "gemini-3-flash-preview"
+    model: Optional[str] = "muse-native/gemma3:1b"
     temperature: float = 1.0
     use_grounding: bool = True
     thinking_level: Optional[str] = None # minimal, low, medium, high
@@ -444,7 +408,7 @@ class ResearchRequest(BaseModel):
 
 class EmbeddingRequest(BaseModel):
     text: str
-    model: str = "gemini-embedding-001"
+    model: str = "muse-native/nomic-embed-text"
 
 # Visual Request Models
 class ImageRequest(BaseModel):
@@ -539,7 +503,8 @@ async def health_check():
         "status": "ok",
         "service": "kaedra-shadow-tactician",
         "version": "0.0.9",
-        "grounding_enabled": True
+        "grounding_enabled": False,
+        "provider": "muse-native"
     }
 
 @app.get("/")
@@ -704,7 +669,7 @@ async def fleet_generate(request: GenerateRequest):
 @app.post("/generate-image")
 async def generate_image(request: ImageRequest):
     """
-    Generate an image using Gemini 3 Pro Image Preview.
+    Generate an image. NOTE: image generation has no Muse Native equivalent on this box; this endpoint returns 501.
     """
     if not state.visual_service:
         # Try lazy init
@@ -747,12 +712,15 @@ async def generate_image(request: ImageRequest):
             "prompt": request.prompt
         }
     except Exception as e:
+        from kaedra.core.muse_native import MuseNativeUnavailable
+        if isinstance(e, MuseNativeUnavailable):
+            raise HTTPException(status_code=501, detail=str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/generate/video")
 async def generate_video(request: VideoGenerationRequest):
     """
-    Generate a video using Veo 3.1.
+    Generate a video. NOTE: video generation has no Muse Native equivalent on this box; this endpoint returns 501.
     NOTE: This is a long-running operation.
     """
     if not state.visual_service:
@@ -779,11 +747,14 @@ async def generate_video(request: VideoGenerationRequest):
 
         return {
             "status": "success",
-            "file_path": str(result.file_path), # In Cloud Run this is local ephemeral
+            "file_path": str(result.file_path),
             "duration": result.duration_seconds,
             "model": result.model
         }
     except Exception as e:
+        from kaedra.core.muse_native import MuseNativeUnavailable
+        if isinstance(e, MuseNativeUnavailable):
+            raise HTTPException(status_code=501, detail=str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
 # -------------------------------------------------------------------------
@@ -848,44 +819,24 @@ async def generate_world(request: WorldBuildRequest):
 
 @app.get("/v1/models")
 async def list_models_v1():
-    """List available models (OpenAI/Fleet compatible) via GLOBAL endpoint."""
+    """List available models (OpenAI/Fleet compatible) — Muse Native."""
+    from kaedra.core.muse_native import MODEL_NAME, CHAT_MODEL, EMBED_MODEL
     return {
         "object": "list",
         "data": [
-            # Google Models (Global)
-            {"id": "gemini-3-flash-preview", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-3-pro-preview", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-3-pro-image-preview", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-2.5-pro", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-2.5-flash", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-2.5-flash-lite", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-2.0-flash-001", "id_alias": "gemini-2.0-flash", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemini-2.0-flash-lite-001", "id_alias": "gemini-2.0-flash-lite", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            
-            # Gemma 3 (Global)
-            {"id": "gemma-3-27b", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemma-3-12b", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemma-3-4b", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-            {"id": "gemma-3-1b", "object": "model", "owned_by": "google", "endpoints": ["global"]},
-
-            # Specialized Multi-Modal
-            {"id": "imagen-4.0-generate-001", "object": "model", "owned_by": "google"},
-            {"id": "veo-3.1-generate-001", "object": "model", "owned_by": "google"},
-            
-            # Partner Models (MaaS - Global)
-            {"id": "claude-4.5-opus", "object": "model", "owned_by": "anthropic", "endpoints": ["global"]},
-            {"id": "claude-4.5-sonnet", "object": "model", "owned_by": "anthropic", "endpoints": ["global"]},
-            {"id": "claude-4.5-haiku", "object": "model", "owned_by": "anthropic", "endpoints": ["global"]},
-            {"id": "claude-4-opus", "object": "model", "owned_by": "anthropic", "endpoints": ["global"]},
-            {"id": "mistral-large-2407", "object": "model", "owned_by": "mistral", "endpoints": ["global"]},
-            
-            # Open Models (MaaS - Global)
-            {"id": "deepseek-r1-0528", "object": "model", "owned_by": "deepseek", "endpoints": ["global"]},
-            {"id": "deepseek-v3.1", "object": "model", "owned_by": "deepseek", "endpoints": ["global"]},
-            {"id": "llama-4-maverick-17b-128e-preview", "object": "model", "owned_by": "meta", "endpoints": ["global"]},
-            {"id": "llama-4-scout-17b-16e-preview", "object": "model", "owned_by": "meta", "endpoints": ["global"]},
-            {"id": "qwen3-next-80b-thinking", "object": "model", "owned_by": "alibaba", "endpoints": ["global"]},
-            {"id": "qwen3-235b", "object": "model", "owned_by": "alibaba", "endpoints": ["global"]}
+            {"id": MODEL_NAME, "object": "model", "owned_by": "muse-native",
+             "endpoints": ["local"], "engine": "ollama", "engine_model": CHAT_MODEL},
+            {"id": "muse-native", "object": "model", "owned_by": "muse-native",
+             "endpoints": ["local"]},
+            {"id": "spark", "object": "model", "owned_by": "muse-native",
+             "endpoints": ["local"]},
+            {"id": "flash", "object": "model", "owned_by": "muse-native",
+             "endpoints": ["local"]},
+            {"id": "pro", "object": "model", "owned_by": "muse-native",
+             "endpoints": ["local"]},
+            {"id": "muse-native/nomic-embed-text", "object": "model",
+             "owned_by": "muse-native", "endpoints": ["local"],
+             "engine_model": EMBED_MODEL},
         ]
     }
 
@@ -959,12 +910,12 @@ async def get_run(run_id: str):
 @app.post("/search")
 async def fleet_search(request: SearchRequest):
     """
-    Fleet Search Endpoint: Grounded Google Search.
+    Fleet Search Endpoint: Muse Native web search (DuckDuckGo Lite).
     """
-    if "google_search" not in GOOGLE_TOOLS:
+    if "web_search" not in MUSE_TOOLS:
         raise HTTPException(status_code=503, detail="Search service not configured.")
-        
-    return GOOGLE_TOOLS["google_search"](request.query, request.num_results)
+
+    return MUSE_TOOLS["web_search"](request.query, request.num_results)
 
 @app.post("/analyze-url")
 async def fleet_analyze_url(request: AnalyzeUrlRequest):
@@ -991,7 +942,7 @@ async def fleet_execute_code(request: ExecuteCodeRequest):
         if not state.agent:
             raise HTTPException(status_code=503, detail="Agent still warming up in background.")
 
-    # TODO: Connect to Vertex AI Code Execution Tool if available
+    # NOTE: code execution runs through the agent (simulated output); no Vertex AI tool.
     prompt = f"Executing {request.language} code:\n```\n{request.code}\n```\n\nSimulate the output of this code:"
     result = await state.agent.prompt_service.generate_async(prompt)
     return {"output": result.text, "status": "simulated"}
@@ -1093,7 +1044,10 @@ async def create_embeddings(request: EmbeddingRequest):
         if not state.agent:
             raise HTTPException(status_code=503, detail="Agent still warming up in background.")
 
-    vector = state.agent.prompt_service.embed(request.text, request.model)
+    vector = state.agent.prompt_service.embed(request.text, request.model) if hasattr(state.agent, "prompt_service") else None
+    if vector is None:
+        from kaedra.services.prompt import PromptService
+        vector = PromptService().embed(request.text, request.model)
     return {
         "object": "list",
         "data": [{"object": "embedding", "embedding": vector, "index": 0}],
@@ -1144,11 +1098,11 @@ async def get_agent_card_standard():
             "strategic-planning",
             "intelligence-synthesis",
             "multi-agent-coordination",
-            "gemini-3-reasoning",
+            "muse-native-reasoning",
             "deep-research",
             "embeddings",
             "code-execution",
-            "visual-generation"
+            "visual-generation-unavailable"
         ],
         "endpoints": {
             "chat": f"{CLOUD_RUN_URL}/v1/chat/completions",
@@ -1391,7 +1345,7 @@ class StoryGenerateRequest(BaseModel):
 
 @app.get("/story/sessions")
 async def list_story_sessions():
-    """List all available story sessions from Firestore."""
+    """List all available story sessions from the local store."""
     if not db:
         return {"sessions": [], "error": "Database not initialized"}
     
@@ -1408,7 +1362,7 @@ async def list_story_sessions():
 
 @app.post("/story/session")
 async def create_story_session(request: StorySessionRequest):
-    """Create a new story session in Firestore."""
+    """Create a new story session in the local store."""
     if not db:
         raise HTTPException(status_code=503, detail="Database not initialized")
 
@@ -1435,7 +1389,7 @@ async def create_story_session(request: StorySessionRequest):
 
 @app.get("/story/session/{session_id}")
 async def get_story_session(session_id: str):
-    """Get story session details and chat history from Firestore."""
+    """Get story session details and chat history from the local store."""
     if not db:
         raise HTTPException(status_code=503, detail="Database not initialized")
         
@@ -1527,7 +1481,7 @@ class ChatMessagePayload(BaseModel):
 
 @app.post("/story/session/{session_id}/message")
 async def append_session_message(session_id: str, message: ChatMessagePayload):
-    """Append a message to the session chat history in Firestore."""
+    """Append a message to the session chat history in the local store."""
     if not db:
         raise HTTPException(status_code=503, detail="Database not initialized")
         
@@ -1563,7 +1517,7 @@ async def append_session_message(session_id: str, message: ChatMessagePayload):
 
 @app.post("/lore/entry")
 async def add_lore_entry(request: Request):
-    """Add a new entry to the Lore database (Firestore)."""
+    """Add a new entry to the Lore database (local store)."""
     if not db:
         raise HTTPException(status_code=503, detail="Database not initialized")
         

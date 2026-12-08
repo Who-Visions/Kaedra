@@ -1,21 +1,26 @@
+"""
+Ingestion — Muse Native edition.
+
+Was: Google Cloud Vision / Video Intelligence + YouTube Data API v3
+(googleapiclient) + Gemini mapping.
+Now: no Google API is called anywhere in this module.
+  * Video metadata / subtitles: yt-dlp only (already a dependency).
+    The YouTube Data API fallback is gone — yt-dlp metadata is the
+    only source, and get_metadata_fallback() returns {} with a note.
+  * Visual analysis: Pillow image metadata only (size, format, mode).
+    Google Cloud Vision / Video Intelligence are removed; there is no
+    cloud label/shot detection any more.
+  * Narrative mapping: Muse Native client (local Ollama free lane);
+    analyze_packet() keeps its placeholder structured output and can
+    call the native model, but never a Gemini endpoint.
+"""
 import os
 import json
 import logging
 import subprocess
 from typing import Dict, Any, Optional, TypedDict
 
-# Google Cloud Imports
-from googleapiclient.discovery import build
-try:
-    from google.cloud import vision
-    from google.cloud import videointelligence
-    CLOUD_AVAILABLE = True
-except ImportError:
-    vision = None
-    videointelligence = None
-    CLOUD_AVAILABLE = False
-
-from google import genai
+from kaedra.core.muse_native import get_muse_client, map_model
 
 # Setup Logger
 log = logging.getLogger("ingestion")
@@ -25,7 +30,18 @@ if not log.handlers:
     handler.setFormatter(logging.Formatter('[INGEST] %(message)s'))
     log.addHandler(handler)
 
-PROJECT_ID = os.getenv("PROJECT_ID", "who-visions")
+PROJECT_ID = os.getenv("MUSE_NATIVE_PROJECT", "muse-native")
+
+try:
+    from PIL import Image
+    PIL_AVAILABLE = True
+except ImportError:
+    Image = None
+    PIL_AVAILABLE = False
+
+# No cloud vision/video clients exist any more.
+CLOUD_AVAILABLE = False
+
 
 class EvidencePacket(TypedDict):
     source: Dict[str, Any]
@@ -33,6 +49,7 @@ class EvidencePacket(TypedDict):
     vision: Dict[str, Any]
     nlp: Dict[str, Any]
     engine_controls: Dict[str, Any]
+
 
 class YTDLPIngester:
     """Primary ingestion using yt-dlp to bypass OAuth/API hurdles."""
@@ -84,58 +101,67 @@ class YTDLPIngester:
             log.error(f"yt-dlp failed: {e}")
             return {"error": str(e)}
 
+
 class YouTubeIngester:
-    """Optional fallback using YouTube Data API v3 (Public Metadata Only)."""
+    """YouTube Data API v3 fallback — REMOVED.
+
+    The YouTube Data API is a Google API and has been removed. yt-dlp
+    metadata (YTDLPIngester) is the only source now; this class is kept
+    so existing imports keep working, but it returns no data.
+    """
     def __init__(self):
-        # Use YOUTUBE_API_KEY specifically for YouTube to avoid 401/403 with Gemini key
-        self.developer_key = os.environ.get("YOUTUBE_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if self.developer_key:
-            self.youtube = build("youtube", "v3", developerKey=self.developer_key, cache_discovery=False)
-        else:
-            self.youtube = None
+        self.developer_key = None
+        self.youtube = None
 
     def get_metadata_fallback(self, video_id: str) -> Dict[str, Any]:
-        if not self.youtube: return {}
-        try:
-            request = self.youtube.videos().list(part="snippet,contentDetails", id=video_id)
-            response = request.execute()
-            if not response["items"]: return {}
-            item = response["items"][0]
-            snippet = item["snippet"]
-            return {
-                "title": snippet["title"],
-                "channel": snippet["channelTitle"],
-                "published_at": snippet["publishedAt"]
-            }
-        except Exception as e:
-            log.warning(f"YouTube API Fallback failed: {e}")
-            return {}
+        log.warning(
+            "YouTube Data API fallback is unavailable natively "
+            "(Google API removed); use YTDLPIngester.extract_info() instead.")
+        return {}
+
 
 class VisualIngester:
+    """Local visual metadata only (Pillow). No cloud Vision/Video APIs."""
+
     def __init__(self):
-        self.enabled = False
+        self.enabled = PIL_AVAILABLE
+        self.vision_client = None
+        self.video_client = None
+        if not PIL_AVAILABLE:
+            log.warning("Pillow not available: local image metadata disabled.")
+
+    def analyze_image(self, image_path: str) -> Dict[str, Any]:
+        """Return local Pillow metadata for an image file (no cloud call)."""
+        if not PIL_AVAILABLE:
+            return {"error": "Pillow not available"}
         try:
-            self.vision_client = vision.ImageAnnotatorClient()
-            self.video_client = videointelligence.VideoIntelligenceServiceClient()
-            self.enabled = True
+            with Image.open(image_path) as img:
+                return {
+                    "format": img.format,
+                    "size": list(img.size),
+                    "mode": img.mode,
+                    "labels": [],       # Cloud label detection removed
+                    "shot_segments": [],  # Cloud video intelligence removed
+                }
         except Exception as e:
-            log.warning(f"Google Cloud Vision/Video APIs unavailable: {e}")
-            self.vision_client = None
-            self.video_client = None
+            log.warning(f"Local image analysis failed for {image_path}: {e}")
+            return {"error": str(e)}
+
 
 class NarrativeMapper:
     def __init__(self):
-        self.client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
-        self.model = "gemini-2.0-flash-exp"
+        self.client = get_muse_client()
+        self.model = map_model("gemini-2.0-flash-exp")
 
     def analyze_packet(self, meta: dict, transcript: str) -> Dict[str, Any]:
-        """Use Gemini to map source data into narrative beats."""
+        """Map source data into narrative beats (Muse Native model)."""
         # MVP: Return structured placeholder
         return {
             "entities": [meta.get("channel", "Unknown")],
             "claims": [],
             "beat_map": [{"beat": 1, "theme": "Introduction", "intensity": 0.3}]
         }
+
 
 class IngestionManager:
     def __init__(self):
@@ -178,6 +204,7 @@ class IngestionManager:
             "metadata": meta,
             "video_id": vid
         }
+
 
 def get_video_id(url: str) -> Optional[str]:
     if "v=" in url:

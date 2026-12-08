@@ -1,44 +1,24 @@
+"""RETIRED in the Muse Native migration.
 
-import os
-import vertexai
-from vertexai.preview import reasoning_engines
+Minimal Vertex AI deployment is gone: there is no GCP project, no staging
+bucket, and no ReasoningEngine.create call any more. Kaedra runs natively
+on this box — the live server is server.py / kaedra/api/main.py on
+http://127.0.0.1:8080, backed by the Muse Native client
+(kaedra/core/muse_native.py, local Ollama free lane).
 
-# Hardcode config to match existing setup
-PROJECT_ID = "gen-lang-client-0939852539"
-LOCATION = "us-central1" # Back to Primary Region
-# Create a NEW bucket to force fresh permissions
-import uuid
-run_id = str(uuid.uuid4())[:8]
-STAGING_BUCKET = f"gs://{PROJECT_ID}-kaedra-staging-{run_id}"
+This stub exists so old runbooks fail loudly and clearly instead of
+importing a removed Google SDK. It exits 0.
+"""
 
-class MinimalAgent:
-    def __init__(self):
-        print("MinimalAgent Initialized")
+import sys
 
-    def query(self, prompt: str):
-        return {"response": f"Echo: {prompt}"}
 
-def deploy():
-    print(f"[*] Deploying MinimalAgent to {LOCATION}...")
-    vertexai.init(project=PROJECT_ID, location=LOCATION, staging_bucket=STAGING_BUCKET)
+def main() -> int:
+    print("[retired] tools/deploy_minimal.py — Vertex AI deployment is retired.")
+    print("           Native equivalent: run the local server (server.py, http://127.0.0.1:8080)")
+    print("           backed by kaedra/core/muse_native.py. No GCP deployment exists any more.")
+    return 0
 
-    remote_app = reasoning_engines.ReasoningEngine.create(
-        MinimalAgent,
-        requirements=[],
-        extra_packages=[],
-        display_name="minimal-agent-attempt-26",
-        description="Isolation Test Agent (Py3.12 - Absolute Minimal)",
-        sys_version="3.12",
-    )
-    
-    print(f"[SUCCESS] Deployed: {remote_app.resource_name}")
-    return remote_app
 
 if __name__ == "__main__":
-    try:
-        deploy()
-    except Exception as e:
-        print(f"[ERROR] Deployment Failed: {e}")
-        # Print full traceback if possible
-        import traceback
-        traceback.print_exc()
+    sys.exit(main())

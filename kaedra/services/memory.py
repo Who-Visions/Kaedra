@@ -1,18 +1,30 @@
 """
 KAEDRA v1.0 - Memory Service
-Persistent memory storage using Vertex AI Memory Bank.
-"""
+Persistent memory storage — local edition.
 
+Was: Vertex AI Memory Bank (Agent Engine / Reasoning Engine) via the
+vertexai SDK: agent engines, sessions, memory generation/retrieval.
+That Google service is gone. Memory now lives in a local JSON store
+under MEMORY_DIR (kaedra/core/config.py), with keyword-overlap recall.
+The canonical long-term memory is NouGenShards; this local store is the
+same lightweight fallback the agent used for recent turns. It never
+crashes on import and needs no credentials, project, or network.
+
+Public surface is unchanged: MemoryService with insert / consolidate /
+recall / list_recent / get_stats, plus the MemoryEntry dataclass.
+insert() also accepts the topic/tags/importance kwargs the CLI passes.
+"""
+import json
+import re
 import uuid
 from datetime import datetime, timezone
-from typing import List, Dict, Any
+from pathlib import Path
+from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 
-import vertexai
-from vertexai import types  # pylint: disable=no-name-in-module
+from kaedra.core.config import MEMORY_DIR
+from kaedra.core.memory_topics import get_customization_config
 
-from kaedra.core.config import PROJECT_ID, LOCATION, MEMORY_DIR, AGENT_RESOURCE_NAME
-from ..core.memory_topics import get_customization_config
 
 @dataclass
 class MemoryEntry:
@@ -22,49 +34,67 @@ class MemoryEntry:
     timestamp: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+
+def _tokenize(text: str) -> set:
+    return set(re.findall(r"[a-z0-9]{3,}", (text or "").lower()))
+
+
 class MemoryService:
     """
-    Manages persistent memory using Vertex AI Memory Bank (Agent Engine).
-    Wraps the Agent Engine API to provide a simplified interface for Kaedra.
+    Manages persistent memory in a local JSON store.
+
+    No Vertex AI, no Agent Engine, no sessions on a Google service.
+    Entries are appended to MEMORY_DIR/memories.json and recalled by
+    simple keyword overlap (no embedding call — recall must work even
+    when the model engine is down).
     """
 
     def __init__(self):
-        self.project_id = PROJECT_ID
-        self.location = LOCATION
-        self.engine_name = "kaedra-memory-bank-v1"
+        # Kept for compatibility with code that read these attributes;
+        # they no longer point at any Google resource.
+        self.project_id = "muse-native"
+        self.location = "local"
+        self.engine_name = "kaedra-memory-local-v1"
         self.user_id = "kaedra-user-main"  # Single user mode for now
         self.session_name = None
-        self.agent_engine_resource_name = AGENT_RESOURCE_NAME
+        self.agent_engine_resource_name = None
 
         self._hl_client = None
+        self._store_path = MEMORY_DIR / "memories.json"
+        self._topics = get_customization_config()
+        self._ensure_session()
 
-        # We don't initialize client in init to allow pickling
-        # self._ensure_client() # Lazy instead
+    # -- local store ------------------------------------------------------
+
+    def _load(self) -> List[Dict[str, Any]]:
+        try:
+            if self._store_path.exists():
+                data = json.loads(self._store_path.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return data
+        except (OSError, ValueError, json.JSONDecodeError):
+            pass
+        return []
+
+    def _save(self, entries: List[Dict[str, Any]]) -> None:
+        try:
+            self._store_path.parent.mkdir(parents=True, exist_ok=True)
+            self._store_path.write_text(
+                json.dumps(entries, indent=2), encoding="utf-8")
+        except OSError as err:
+            print(f"[!] Memory store write failed: {err}")
+
+    # -- compatibility properties (no Google client any more) -------------
 
     @property
     def hl_client(self):
-        """Lazy-loaded Vertex AI Client."""
-        if self._hl_client is None:
-            # Initialize Vertex AI
-            vertexai.init(project=self.project_id, location=self.location)
-            self._hl_client = vertexai.Client(project=self.project_id, location=self.location)
-
-            # Ensure resources exist when client is first accessed
-            if not self.agent_engine_resource_name:
-                self._ensure_agent_engine()
-            else:
-                 # Minimal log to avoid spam
-                # print(f"[*] Using existing Agent Engine: {self.agent_engine_resource_name}")
-                pass
-
-            self._ensure_session()
-
-        return self._hl_client
+        """No Vertex client exists any more; always None (never crashes)."""
+        return None
 
     @property
     def client(self):
-        """Alias for hl_client."""
-        return self.hl_client
+        """Alias for hl_client (None — local store only)."""
+        return None
 
     def __getstate__(self):
         """Exclude client from pickling."""
@@ -79,186 +109,112 @@ class MemoryService:
         self._hl_client = None
 
     def _get_model_path(self, model_name: str) -> str:
-        """
-        Get the full resource path for a model.
-        Gemini 3 models must use 'global'.
-        """
-        location = "global" if "gemini-3" in model_name else self.location
-        return (f"projects/{self.project_id}/locations/{location}/"
-                f"publishers/google/models/{model_name}")
+        """Kept for callers that built a model path; now a local label."""
+        return f"muse-native/{model_name}"
 
     def _ensure_agent_engine(self):
-        """Find or create the Agent Engine."""
-        print(f"[*] Ensuring Agent Engine '{self.engine_name}' exists...")
-
-        try:
-            engines = self.hl_client.agent_engines.list()
-            for engine in engines:
-                if engine.display_name == self.engine_name:
-                    self.agent_engine_resource_name = engine.name
-                    print(f"[*] Found existing Agent Engine: {self.agent_engine_resource_name}")
-                    return
-        except (RuntimeError, ValueError, AttributeError) as list_err:
-            print(f"[!] Error listing agent engines: {list_err}")
-
-        print(f"[*] Creating new Agent Engine '{self.engine_name}'...")
-
-        model_name = "gemini-3-flash-preview"
-
-        memory_config = types.ReasoningEngineContextSpecMemoryBankConfig(
-            similarity_search_config=types.ReasoningEngineContextSpecMemoryBankConfigSimilaritySearchConfig(
-                embedding_model=(f"projects/{self.project_id}/locations/{self.location}/"
-                                 f"publishers/google/models/text-embedding-005")
-            ),
-            generation_config=types.ReasoningEngineContextSpecMemoryBankConfigGenerationConfig(
-                model=self._get_model_path(model_name)
-            ),
-            customization_configs=[get_customization_config()]
-        )
-
-        try:
-            op = self.hl_client.agent_engines.create(
-                config={"context_spec": {"memory_bank_config": memory_config}},
-                display_name=self.engine_name
-            )
-            self.agent_engine_resource_name = op.api_resource.name
-            print(f"[*] Created Agent Engine: {self.agent_engine_resource_name}")
-
-        except (RuntimeError, ValueError, AttributeError) as create_err:
-            print(f"[!] Failed to create Agent Engine: {create_err}")
-            raise create_err
+        """No-op: there is no Agent Engine to create any more."""
+        return None
 
     def _ensure_session(self):
-        """Ensure a session exists for the user."""
-        # We try to keep a persistent session ID file?
+        """Keep a persistent local session id file (compat only)."""
         session_file = MEMORY_DIR / "current_session.txt"
-
-        if session_file.exists():
-            with open(session_file, 'r', encoding='utf-8') as f:
-                self.session_name = f.read().strip()
-                return
-
-        print(f"[*] Creating new Session for {self.user_id}...")
         try:
-            session = self.hl_client.agent_engines.sessions.create(
-                name=self.agent_engine_resource_name,
-                user_id=self.user_id,
-                config={"display_name": f"Main Session for {self.user_id}"}
-            )
-            self.session_name = session.response.name
-
-            # Save persist
+            if session_file.exists():
+                self.session_name = session_file.read_text(
+                    encoding="utf-8").strip()
+                if self.session_name:
+                    return
+            self.session_name = f"local-session-{uuid.uuid4().hex[:12]}"
             MEMORY_DIR.mkdir(parents=True, exist_ok=True)
-            with open(session_file, 'w', encoding='utf-8') as f:
-                f.write(self.session_name)
+            session_file.write_text(self.session_name, encoding="utf-8")
+        except OSError:
+            self.session_name = f"local-session-{uuid.uuid4().hex[:12]}"
 
-            print(f"[*] Created Session: {self.session_name}")
-
-        except (RuntimeError, ValueError, AttributeError) as sess_err:
-            print(f"[!] Session creation failed: {sess_err}")
-            raise sess_err
-
-    def insert(self, content: str, role: str = "user") -> str:
+    def insert(self, content: str, role: str = "user", topic: Optional[str] = None,
+               tags: Optional[List[str]] = None, importance: Optional[str] = None,
+               **kwargs) -> str:
         """
-        Add an event to the session memory.
-        Note: This does NOT immediately generate a 'Memory' fact.
-        It appends to history. You must call `consolidate()` to trigger extraction.
+        Add an event to local memory. Returns the entry id.
+        Extra kwargs (topic/tags/importance, as passed by the CLI) are
+        stored as metadata; consolidate() is a no-op locally because
+        entries are already stored as facts — no background extraction.
         """
-        try:
-            # We use a simple counter for invocation? Or UUID?
-            # API requires invocation_id (string)
-            inv_id = str(uuid.uuid4())
+        # CLI sometimes calls insert(content, topic, tags) positionally,
+        # i.e. role="topic string", topic=<tags list>. Detect that.
+        metadata: Dict[str, Any] = dict(kwargs)
+        if role not in ("user", "assistant", "system"):
+            if isinstance(topic, (list, tuple)):
+                tags = list(topic)
+                topic = role
+            elif topic is None:
+                topic = role
+            role = "user"
+        if topic is not None:
+            metadata["topic"] = topic
+        if tags:
+            metadata["tags"] = list(tags)
+        if importance is not None:
+            metadata["importance"] = importance
 
-            self.hl_client.agent_engines.sessions.events.append(
-                name=self.session_name,
-                author=self.user_id if role == "user" else "kaedra",
-                invocation_id=inv_id,
-                timestamp=datetime.now(tz=timezone.utc),
-                config={
-                    "content": {"role": role, "parts": [{"text": content}]}
-                }
-            )
-            return inv_id
-        except (RuntimeError, ValueError, AttributeError) as ins_err:
-            print(f"[!] Insert failed: {ins_err}")
-            return ""
+        entry_id = str(uuid.uuid4())
+        entry = {
+            "id": entry_id,
+            "content": content,
+            "role": role,
+            "timestamp": datetime.now(tz=timezone.utc).isoformat(),
+            "metadata": metadata,
+        }
+        entries = self._load()
+        entries.append(entry)
+        self._save(entries)
+        return entry_id
 
     def consolidate(self):
-        """Trigger background memory generation from recent events."""
-        print("[*] Consolidating memories in background...")
-        try:
-            # wait_for_completion=False for async background processing
-            self.hl_client.agent_engines.memories.generate(
-                name=self.agent_engine_resource_name,
-                vertex_session_source={"session": self.session_name},
-                config={"wait_for_completion": False}
-            )
-        except (RuntimeError, ValueError, AttributeError) as cons_err:
-            print(f"[!] Consolidation failed: {cons_err}")
+        """No-op locally: entries are stored as facts on insert; there is
+        no background memory-generation job to trigger any more."""
+        return None
 
     def recall(self, query: str, top_k: int = 5) -> List[Dict]:
         """
-        Semantic search over generated memories.
+        Keyword-overlap search over local memories (no embedding call).
+        Returns dicts with content/topic/timestamp/score, as before.
         """
-        try:
-            results = self.hl_client.agent_engines.memories.retrieve(
-                name=self.agent_engine_resource_name,
-                scope={"user_id": self.user_id},
-                similarity_search_params={
-                    "search_query": query,
-                    "top_k": top_k,
-                },
-            )
-
-            # Convert to dict format expected by KaedraAgent
-            memories = []
-            for item in results:
-                mem = item.memory
-                memories.append({
-                    "content": mem.fact,
-                    "topic": "memory_bank", # We don't get the topic label easily in the list view?
-                    "timestamp": mem.create_time.isoformat() if mem.create_time else "",
-                    "score": item.distance if hasattr(item, 'distance') else 0.0
-                })
-            return memories
-
-        except (RuntimeError, ValueError, AttributeError) as rec_err:
-            print(f"[!] Recall failed: {rec_err}")
-            return []
+        query_tokens = _tokenize(query)
+        scored = []
+        for entry in self._load():
+            tokens = _tokenize(entry.get("content", ""))
+            overlap = len(query_tokens & tokens)
+            if overlap:
+                scored.append((overlap, entry))
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        memories = []
+        for score, entry in scored[:top_k]:
+            meta = entry.get("metadata") or {}
+            memories.append({
+                "content": entry.get("content", ""),
+                "topic": meta.get("topic", "memory"),
+                "timestamp": entry.get("timestamp", ""),
+                "score": float(score),
+                "tags": meta.get("tags", []),
+            })
+        return memories
 
     def list_recent(self, limit: int = 10) -> List[Dict]:
-        """Get most recent memories (by creation time)."""
-        # Retrieve all (scope based) and sort?
-        try:
-            results = self.hl_client.agent_engines.memories.retrieve(
-                name=self.agent_engine_resource_name,
-                scope={"user_id": self.user_id}
-            )
-            # This iterator might be large, but for now it's okay.
-            # Convert to list and sort
-            items = list(results)
-            items.sort(key=lambda x: x.memory.create_time, reverse=True)
-
-            memories = []
-            for item in items[:limit]:
-                mem = item.memory
-                memories.append({
-                    "content": mem.fact,
-                    "timestamp": mem.create_time.isoformat() if mem.create_time else ""
-                })
-            return memories
-        except (RuntimeError, ValueError, AttributeError) as list_rec_err:
-            print(f"[!] List recent failed: {list_rec_err}")
-            return []
+        """Get most recent memories (by timestamp)."""
+        entries = self._load()
+        entries.sort(key=lambda e: e.get("timestamp", ""), reverse=True)
+        memories = []
+        for entry in entries[:limit]:
+            meta = entry.get("metadata") or {}
+            memories.append({
+                "content": entry.get("content", ""),
+                "topic": meta.get("topic", "memory"),
+                "timestamp": entry.get("timestamp", ""),
+                "tags": meta.get("tags", []),
+            })
+        return memories
 
     def get_stats(self) -> Dict:
         """Helper to get count."""
-        try:
-            results = self.hl_client.agent_engines.memories.retrieve(
-                name=self.agent_engine_resource_name,
-                scope={"user_id": self.user_id}
-            )
-            return {"total": len(list(results))}
-        except (RuntimeError, ValueError, AttributeError):
-            return {"total": 0}
-
+        return {"total": len(self._load())}

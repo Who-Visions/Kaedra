@@ -19,25 +19,68 @@ load_dotenv()
 # Set up paths
 sys.path.insert(0, str(Path(__file__).parent))
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import (
+    Client, get_muse_client, types, map_model, MuseNativeUnavailable, MODEL_NAME,
+)
 
 print("="*70)
 print("KAEDRA DEEP STRESS TEST - Full Pipeline + Invoice Tool")
 print("="*70)
 
 RUNS = 10
-MODEL = "gemini-3-flash-preview"
+MODEL = MODEL_NAME  # Muse Native (one live engine)
 
 # Initialize Gemini client with project
 from kaedra.core.config import PROJECT_ID
-CLIENT = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+CLIENT = get_muse_client()
+
+class _NativeChat:
+    """Minimal multi-turn chat over the Muse Native client.
+
+    Replaces genai `client.aio.chats.create(...)`: the native client has
+    no chat-session object, so history is kept here and sent as a list of
+    Content objects on every turn.
+    """
+
+    def __init__(self, client, model, config=None):
+        self._client = client
+        self._model = map_model(model)
+        self._config = config
+        self._history = []
+
+    def _contents(self, message):
+        contents = list(self._history)
+        contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        return contents
+
+    async def send_message(self, message):
+        response = await self._client.aio.models.generate_content(
+            model=self._model, contents=self._contents(message), config=self._config
+        )
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if response.text:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=response.text)]))
+        return response
+
+    async def send_message_stream(self, message, config=None):
+        cfg = config or self._config
+        full = ""
+        async for chunk in self._client.aio.models.generate_content_stream(
+            model=self._model, contents=self._contents(message), config=cfg
+        ):
+            if chunk.text:
+                full += chunk.text
+            yield chunk
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if full:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=full)]))
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # TEST 1: Raw Gemini API Latency
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def test_gemini_latency(runs=RUNS):
+def test_native_latency(runs=RUNS):
     print(f"\n{'='*50}")
     print(f"TEST 1: Gemini 3 Flash API ({runs} runs)")
     print('='*50)
@@ -89,7 +132,7 @@ def test_gemini_latency(runs=RUNS):
 
 async def test_chat_latency(runs=RUNS):
     print(f"\n{'='*50}")
-    print(f"TEST 2: Gemini Chat Session ({runs} turns)")
+    print(f"TEST 2: Muse Native Chat Session ({runs} turns)")
     print('='*50)
     
     chat_config = types.GenerateContentConfig(
@@ -98,7 +141,7 @@ async def test_chat_latency(runs=RUNS):
         max_output_tokens=100
     )
     
-    chat = CLIENT.aio.chats.create(model=MODEL, config=chat_config)
+    chat = _NativeChat(CLIENT, MODEL, chat_config)
     
     latencies = []
     messages = [
@@ -206,7 +249,7 @@ Providers: stripe, square, both
         max_output_tokens=200
     )
     
-    chat = CLIENT.aio.chats.create(model=MODEL, config=chat_config)
+    chat = _NativeChat(CLIENT, MODEL, chat_config)
     
     latencies = []
     prompts = [
@@ -275,7 +318,7 @@ When asked about invoices/revenue/payments, ALWAYS output:
     latencies = []
     
     for i in range(runs):
-        chat = CLIENT.aio.chats.create(model=MODEL, config=chat_config)
+        chat = _NativeChat(CLIENT, MODEL, chat_config)
         
         overall_start = time.perf_counter()
         
@@ -327,10 +370,10 @@ async def main():
     all_results = {}
     
     # Test 1
-    all_results["gemini_raw"] = test_gemini_latency()
+    all_results["native_raw"] = test_native_latency()
     
     # Test 2
-    all_results["gemini_chat"] = await test_chat_latency()
+    all_results["native_chat"] = await test_chat_latency()
     
     # Test 3
     all_results["invoice_tool"] = test_invoice_tool()
@@ -359,14 +402,14 @@ async def main():
     print("PERFORMANCE ASSESSMENT")
     print('='*70)
     
-    if all_results.get("gemini_raw"):
-        gemini_avg = statistics.mean(all_results["gemini_raw"])
-        if gemini_avg < 500:
-            print("✓ Gemini API: FAST")
-        elif gemini_avg < 1000:
-            print("⚠ Gemini API: MODERATE")
+    if all_results.get("native_raw"):
+        native_avg = statistics.mean(all_results["native_raw"])
+        if native_avg < 500:
+            print("✓ Muse Native: FAST")
+        elif native_avg < 1000:
+            print("⚠ Muse Native: MODERATE")
         else:
-            print("✗ Gemini API: SLOW")
+            print("✗ Muse Native: SLOW")
     
     if all_results.get("invoice_tool"):
         tool_avg = statistics.mean(all_results["invoice_tool"])

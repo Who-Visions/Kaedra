@@ -26,7 +26,7 @@ app = FastAPI(
 )
 
 # Initialize Orchestrator (Global)
-# We default to 'pro' (Gemini 3 Pro) for server operations
+# We default to 'pro' routing (Muse Native engine) for server operations
 orchestrator = KaedraOrchestrator(model="pro")
 
 class ChatRequest(BaseModel):

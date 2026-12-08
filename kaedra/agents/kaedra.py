@@ -12,12 +12,7 @@ from pathlib import Path
 import nest_asyncio
 import pytz
 
-try:
-    from google import genai
-    from google.genai import types
-except ImportError:
-    genai = None
-    types = None
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 
 from kaedra.services.prompt import PromptService
 from kaedra.services.memory import MemoryService
@@ -104,32 +99,21 @@ class KaedraAgent(BaseAgent):
 
         super().__init__(prompt_service, memory_service, name="KAEDRA")
 
-        # Initialize GenAI Client for direct image generation (Vertex AI)
+        # Muse Native client for direct model calls (local, no credentials).
+        # Image generation has no native equivalent: generate_image() raises
+        # MuseNativeUnavailable instead of faking it.
         self._genai_client = None
         # Lazy load only
 
     def _ensure_genai_client(self):
-        """Idempotent init for direct GenAI client."""
+        """Idempotent init for the Muse Native client (never None)."""
         if self._genai_client:
             return
-
-        from kaedra.core.config import PROJECT_ID
-        if genai:
-            try:
-                # Gemini 3 Preview models require global endpoint for dynamic routing
-                self._genai_client = genai.Client(
-                    vertexai=True, 
-                    project=PROJECT_ID,
-                    location='global'
-                )
-                print("[✅] KaedraAgent: GenAI Client initialized (Global)")
-            except (RuntimeError, ValueError) as err:
-                print(f"[!] KaedraAgent: Failed to initialize GenAI Client: {err}")
-                self._genai_client = None
-            except Exception as fatal_err:
-                print(f"[!!] KaedraAgent: Fatal GenAI Client Error: {fatal_err}")
-                self._genai_client = None
-        else:
+        try:
+            self._genai_client = get_muse_client()
+            print("[✅] KaedraAgent: Muse Native client initialized")
+        except Exception as fatal_err:  # pylint: disable=broad-exception-caught
+            print(f"[!!] KaedraAgent: Muse Native client error: {fatal_err}")
             self._genai_client = None
 
     @property
@@ -220,7 +204,7 @@ Use these tools to retrieve context, check status, or log information into Notio
 
     def query(self, message: str) -> dict:
         """
-        Sync query method required by Vertex AI Reasoning Engine.
+        Sync query method (kept for the old Reasoning Engine interface).
         Wraps the async run method for compatibility.
         """
         nest_asyncio.apply()
@@ -298,7 +282,7 @@ Use these tools to retrieve context, check status, or log information into Notio
                 response_obj = AgentResponse(
                     content=result_content,
                     agent_name=self.name,
-                    model="gemini-3-flash-preview",
+                    model="muse-native",
                     latency_ms=latency
                 )
                 
@@ -514,6 +498,10 @@ Use these tools to retrieve context, check status, or log information into Notio
             new_context = f"Image Generation Result: Successfully generated image.{gcs_info}"
             follow_up = f"{query}\n\n[SYSTEM] Tool Output:\n{new_context}"
             return self.prompt.generate(self._build_prompt(follow_up, context))
+        except MuseNativeUnavailable as unavailable_err:
+            print(f"[!] Image Tool unavailable natively: {unavailable_err}")
+            return types.GenerateContentResponse(
+                text=result_text + f"\n[SYSTEM: Image generation is not available natively: {unavailable_err}]")
         except RuntimeError as run_err:
             print(f"[!] Image Tool Error: {run_err}")
             return types.GenerateContentResponse(text=result_text)
@@ -523,119 +511,37 @@ Use these tools to retrieve context, check status, or log information into Notio
             return types.GenerateContentResponse(text=result_text)
 
     async def _run_multimodal(self, query: str, file_path: Path, context: str) -> str:
-        """Execute multimodal request with Gemini 3."""
-        try:
-            with open(file_path, "rb") as f:
-                image_bytes = f.read()
+        """Multimodal (image) request.
 
-            # Determine mime type (basic)
-            mime_type = "image/jpeg"
-            if file_path.suffix.lower() == ".png":
-                mime_type = "image/png"
-            elif file_path.suffix.lower() == ".webp":
-                mime_type = "image/webp"
-
-            prompt_text = f"You are Kaedra. Respond to the user's input based on the image.\n\nCONTEXT:\n{context}\n\nUSER INPUT:\n{query}"
-            
-            # Use Part with media_resolution for Gemini 3
-            image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
-            # In current SDK versions, media_resolution may be passed as a dictionary for the PART
-            # or in the GenerateContentConfig. We'll set it on the part ifsupported.
-            # Using dictionary form for safety with preview SDK.
-            try:
-                image_part.media_resolution = {"level": "media_resolution_high"}
-            except:
-                pass
-
-            response = self.genai_client.models.generate_content(
-                model="gemini-3-flash-preview",
-                contents=[
-                    image_part,
-                    types.Part(text=prompt_text)
-                ],
-                config=types.GenerateContentConfig(
-                    system_instruction=self.profile,
-                    temperature=1.0,
-                    thinking_config=types.ThinkingConfig(thinking_level="high", include_thoughts=True)
-                )
-            )
-            return response.text
-        except Exception as e:
-            print(f"[!] Multimodal Error: {e}")
-            return f"Error analyzing image: {e}"
+        No native equivalent: the Muse Native engine is text-only, so it
+        cannot see the attached image. Say so plainly instead of sending
+        the image bytes to a text model and letting it hallucinate a
+        description of an image it never saw.
+        """
+        return (
+            "I can't see that image natively — image understanding has no "
+            "Muse Native equivalent on this box (the old Gemini multimodal "
+            f"path is removed). File received: {file_path.name}. Describe "
+            "what's in it and I'll work from your description."
+        )
 
     def generate_image(self, prompt: str, model_id: str = "gemini-3-pro-image-preview"):
         """
-        Industrial image generation tool for Kaedra.
-        Supports gemini-3-pro-image-preview with gemini-2.1-flash-image fallback.
+        Image generation has no Muse Native equivalent on this box: the
+        old Imagen/Gemini image path is removed and nothing is faked in
+        its place. Raises MuseNativeUnavailable; callers at the API
+        boundary should turn this into a clear "not available" message.
         """
-        if not self.genai_client:
-            # Try lazy init if missing
-            try:
-                self.genai_client = genai.Client(vertexai=True, location='us-central1')
-            except Exception as e:
-                raise RuntimeError(f"GenAI Client not initialized: {e}") from e
-
-        # 1. Primary: Gemini 3 Pro Image (Imagen 3)
-        if "gemini-3" in model_id:
-            try:
-                print(f"[*] Calling Gemini 3 Pro Image for: {prompt[:50]}...")
-                response = self.genai_client.models.generate_images(
-                    model=model_id,
-                    prompt=prompt,
-                    config=types.GenerateImagesConfig(
-                        number_of_images=1,
-                        aspect_ratio="16:9",
-                        safety_filter_level="BLOCK_ONLY_HIGH",
-                        include_rai_reason=True,
-                        output_mime_type="image/jpeg"
-                    )
-                )
-
-                # Auto-Backup to GCS
-                if response.generated_images:
-                    img_bytes = response.generated_images[0].image.image_bytes
-                    gcs_uri = self._backup_asset(img_bytes, prompt, "image/jpeg")
-                    # Attach metadata to response for internal use
-                    response.gcs_uri = gcs_uri
-
-                return response
-            except Exception as e:
-                print(f"[!] Gemini 3 failed, falling back to 2.5: {e}")
-                model_id = "gemini-2.1-flash-image" # Fallback
-
-        # 2. Fallback: Gemini 2.x Flash Image
-        try:
-            print(f"[*] Calling {model_id} for: {prompt[:50]}...")
-            response = self.genai_client.models.generate_content(
-                model=model_id,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_modalities=["IMAGE"]
-                )
-            )
-
-            # Auto-Backup to GCS
-            if hasattr(response, 'parts') and response.parts:
-                for part in response.parts:
-                    if hasattr(part, 'as_image'):
-                        img = part.as_image()
-                        # Extract bytes if possible
-                        img_byte_arr = io.BytesIO()
-                        img.save(img_byte_arr, format='JPEG')
-                        img_bytes = img_byte_arr.getvalue()
-                        gcs_uri = self._backup_asset(img_bytes, prompt, "image/jpeg")
-                        response.gcs_uri = gcs_uri
-                        break
-
-            return response
-        except Exception as e:
-            raise RuntimeError(f"Image generation failed for all models: {e}") from e
+        raise MuseNativeUnavailable(
+            "Image generation has no Muse Native equivalent on this box: "
+            f"the old image model ({model_id}) is gone and nothing is faked "
+            "in its place."
+        )
 
     def _backup_asset(self, data: bytes, prompt: str, content_type: str) -> str:
-        """Helper to back up generated assets to GCS."""
+        """Helper to back up generated assets to local storage (was GCS)."""
         try:
-            bucket_name = "gen-lang-client-0939852539-images"
+            bucket_name = "kaedra-images"
             client = get_storage_client()
             bucket = client.bucket(bucket_name)
 
@@ -647,7 +553,7 @@ Use these tools to retrieve context, check status, or log information into Notio
             blob = bucket.blob(filename)
             blob.upload_from_string(data, content_type=content_type)
 
-            uri = f"gs://{bucket_name}/{filename}"
+            uri = f"local://{bucket_name}/{filename}"
             print(f"[✅] Asset backed up to: {uri}")
             return uri
         except (RuntimeError, ValueError, KeyError) as backup_err:

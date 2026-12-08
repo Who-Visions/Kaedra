@@ -1,23 +1,13 @@
 
 import os
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import (
+    Client, get_muse_client, types, map_model, MuseNativeUnavailable, MODEL_NAME,
+)
 from pathlib import Path
 
 def ingest_jahn():
-    # Use standard API key from environment
-    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
-    
-    if not api_key and os.path.exists(".env"):
-        with open(".env") as f:
-            for line in f:
-                if line.startswith("GEMINI_API_KEY="):
-                    api_key = line.split("=", 1)[1].strip()
-                    break
-                elif line.startswith("GOOGLE_API_KEY="):
-                    api_key = line.split("=", 1)[1].strip()
-
-    client = genai.Client(api_key=api_key, vertexai=False)
+    # Muse Native — no API key, no Google endpoint.
+    client = get_muse_client()
     
     pdf_path = r"c:\Users\super\Downloads\pppf.pdf"
     
@@ -45,9 +35,13 @@ def ingest_jahn():
     Format as a structured System Instruction block for an AI Council.
     """
     
+    # NOTE: the native text engine cannot read PDF bytes — the PDF Part
+    # below is sent as a placeholder note, not as readable content. Only
+    # the text prompt is actually processed.
+    print("[!] Native engine cannot read PDF bytes; analysing from the text prompt only.")
     try:
         response = client.models.generate_content(
-            model="gemini-3-flash-preview",
+            model=MODEL_NAME,
             contents=[
                 types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
                 prompt

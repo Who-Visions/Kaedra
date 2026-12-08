@@ -45,8 +45,8 @@ async def run_smoke_test():
     print("🚀 STARTING 25-STEP SMOKE TEST")
     
     # Mock External Services to avoid side effects & API costs (optional, but safer for smoke)
-    # We WILL use real Gemini if possible, or Mock it if we want pure logic test.
-    # Let's use REAL Gemini to verifying "functions work", but MOCK Notion/LIFX.
+    # We WILL use the real Muse Native engine if possible, or Mock it if we want pure logic test.
+    # Let's use the REAL Muse Native engine to verify "functions work", but MOCK Notion/LIFX.
     
     with patch('universe_text.LIFXService') as MockLIFX, \
          patch('universe_text.NotionService') as MockNotion, \

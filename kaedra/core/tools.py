@@ -370,9 +370,9 @@ class FreeToolsRegistry:
 # Tool Registry Export
 # ============================================
 
-# Import Google tools
+# Import Muse Native tools (replaces the old Google tools module)
 try:
-    from .google_tools import GOOGLE_TOOLS
+    from .muse_tools import MUSE_TOOLS as GOOGLE_TOOLS
     google_tools_available = True
 except ImportError:
     GOOGLE_TOOLS = {}
@@ -402,7 +402,7 @@ FREE_TOOLS = {
     "network_info": FreeToolsRegistry.get_network_info,
 }
 
-# Add Google tools if available
+# Add Muse Native tools if available
 if google_tools_available:
     FREE_TOOLS.update(GOOGLE_TOOLS)
 
@@ -435,14 +435,14 @@ def nyx_scan_timeline_signal() -> Dict[str, Any]:
     if hn_data["status"] == "success":
         results["signals"]["tech_trends"] = hn_data["stories"]
 
-    # Google News (if available)
-    if google_tools_available and "google_news" in GOOGLE_TOOLS:
+    # News (if available — Muse Native web search, not Google News)
+    if google_tools_available and "news" in GOOGLE_TOOLS:
         try:
-            news_data = GOOGLE_TOOLS["google_news"]("AI technology", 3)
+            news_data = GOOGLE_TOOLS["news"]("AI technology", 3)
             if news_data.get("status") == "success":
-                results["signals"]["google_news"] = news_data["articles"]
-        except:
-            pass  # Failsafe - continue without Google News
+                results["signals"]["news"] = news_data["articles"]
+        except Exception:
+            pass  # Failsafe - continue without news
 
     # YouTube Trends (if available)
     if google_tools_available and "youtube_trending" in GOOGLE_TOOLS:

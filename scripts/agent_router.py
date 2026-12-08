@@ -12,6 +12,10 @@ import os
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 
+# Muse Native model for every agent entry (one local engine; the old
+# Gemini / Vertex ids are retired — see kaedra/core/muse_native.py).
+from kaedra.core.muse_native import MODEL_NAME
+
 # Agent capability registry
 AGENT_REGISTRY = {
     "claude": {
@@ -33,8 +37,8 @@ AGENT_REGISTRY = {
     },
     "gemini": {
         "role": "Web & Cloud Connectivity Specialist",
-        "api": "Google AI Studio",
-        "model": "gemini-3-flash-preview",
+        "api": "Muse Native",
+        "model": MODEL_NAME,
         "capabilities": [
             "web_research",
             "url_fetching",
@@ -48,8 +52,8 @@ AGENT_REGISTRY = {
     },
     "vision": {
         "role": "Creative Content Specialist",
-        "api": "Google AI Studio",
-        "model": "gemini-3-flash-preview",
+        "api": "Muse Native",
+        "model": MODEL_NAME,
         "capabilities": [
             "content_creation",
             "design_concepts",
@@ -62,8 +66,8 @@ AGENT_REGISTRY = {
     },
     "antigravity": {
         "role": "Coding & UX/UI Specialist",
-        "api": "Google AI Studio",
-        "model": "gemini-3-flash-preview",
+        "api": "Muse Native",
+        "model": MODEL_NAME,
         "capabilities": [
             "complex_coding",
             "ux_ui_development",
@@ -91,8 +95,8 @@ AGENT_REGISTRY = {
     },
     "operator": {
         "role": "Computer Use Specialist",
-        "api": "Gemini 2.0 Computer Use",
-        "model": "gemini-3-flash-preview",
+        "api": "Muse Native",
+        "model": MODEL_NAME,
         "capabilities": [
             "browser_automation",
             "gui_interaction",
@@ -105,8 +109,8 @@ AGENT_REGISTRY = {
     },
     "kaedra": {
         "role": "Strategic Intelligence Officer / Orchestrator",
-        "api": "Vertex AI Reasoning Engine",
-        "model": "gemini-2.5-pro",
+        "api": "Muse Native",
+        "model": MODEL_NAME,
         "capabilities": [
             "strategic_planning",
             "truth_analysis",

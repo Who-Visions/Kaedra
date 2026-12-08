@@ -55,7 +55,7 @@ async def mock_20_turns():
     # We will assume if this script IMPORTS correctly, 50% of the battle is won.
     # Then we instantiate and run.
     
-    from google import genai
+    from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
     from kaedra.services.mic import MicrophoneService
     from kaedra.services.tts import TTSService
     from kaedra.services.lifx import LIFXService
@@ -65,8 +65,7 @@ async def mock_20_turns():
     from dotenv import load_dotenv
     
     load_dotenv()
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    client = genai.Client(api_key=gemini_key, http_options={'api_version': 'v1alpha'})
+    client = get_muse_client()
     
     # Mock Hardware
     mic = MicrophoneService()
@@ -92,7 +91,7 @@ async def mock_20_turns():
         def party_mode(self): pass
     lifx = MockLIFX()
     
-    # Mock Conversation Manager to avoid hitting real Gemini API (Speed up test)
+    # Mock Conversation Manager to avoid hitting the real native engine (Speed up test)
     class MockConversationManager:
         def __init__(self, *args, **kwargs):
             self.history = []
@@ -144,7 +143,7 @@ async def mock_20_turns():
         audio_config=AudioConfig(),
         session_config=SessionConfig(),
         lifx=lifx,
-        model_name="gemini-3-flash-preview",
+        model_name="flash",
         stt_model="distil-small.en"
     )
     

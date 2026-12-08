@@ -11,10 +11,10 @@ try:
 except ImportError:
     pass
 
-try:
-    from google import genai
-except ImportError:
-    genai = None
+from kaedra.core.muse_native import (
+    get_muse_client as _get_muse_client,
+    MODEL_NAME, PROVIDER, ENGINE,
+)
 
 try:
     from kaedra.story.ui import log
@@ -22,33 +22,30 @@ except ImportError:
     log = None
 
 # ══════════════════════════════════════════════════════════════════════════════
-# GCP CONFIGURATION
+# MUSE NATIVE CONFIGURATION
+# No GCP project, no Vertex AI, no service account, no ADC. The model
+# lives on this box (see kaedra/core/muse_native.py).
 # ══════════════════════════════════════════════════════════════════════════════
 
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "gen-lang-client-0939852539")
-LOCATION = os.getenv("KAEDRA_LOCATION", "us-central1")
-# Gemini 3 Preview models require global endpoint for dynamic routing
-MODEL_LOCATION = "global"
+PROJECT_ID = os.getenv("MUSE_NATIVE_PROJECT", "muse-native")
+LOCATION = os.getenv("MUSE_NATIVE_LOCATION", "local")
+MODEL_LOCATION = "local"
 
-# --- SHARED GEMINI CLIENT ---
-_SHARED_CLIENT = None
+# --- SHARED MUSE NATIVE CLIENT ---
+
+def get_muse_client():
+    """Returns the shared Muse Native client instance."""
+    return _get_muse_client()
+
 
 def get_gemini_client():
-    """Returns a shared Gemini GenAI client instance."""
-    global _SHARED_CLIENT
-    if _SHARED_CLIENT is None:
-        try:
-            _SHARED_CLIENT = genai.Client(
-                vertexai=True,
-                project=PROJECT_ID,
-                location=MODEL_LOCATION
-            )
-        except (ImportError, RuntimeError, ValueError):
-            pass
-    return _SHARED_CLIENT
+    """Backwards-compatible alias — returns the Muse Native client."""
+    return _get_muse_client()
+
+# Local agent identity (was a GCP Reasoning Engine resource name — removed).
 AGENT_RESOURCE_NAME = os.getenv(
     "KAEDRA_AGENT_RESOURCE",
-    "projects/69017097813/locations/us-central1/reasoningEngines/5808320806819725312"
+    "muse-native://kaedra/shadow-tactician"
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -72,9 +69,9 @@ def validate_config():
         status.append("[yellow]💡 LIFX (Missing)[/]")
 
     if PROJECT_ID:
-        status.append("[green]🧠 Gemini[/]")
+        status.append("[green]🧠 Muse Native[/]")
     else:
-        status.append("[red]🧠 Gemini (Check GCP Project)[/]")
+        status.append("[red]🧠 Muse Native (Check config)[/]")
 
     if log:
         log.info(f"System Check: {' | '.join(status)}")
@@ -88,86 +85,94 @@ SQUARE_ACCESS_TOKEN = os.getenv("SQUARE_ACCESS_TOKEN", "")
 SQUARE_ENVIRONMENT = os.getenv("SQUARE_ENVIRONMENT", "sandbox")  # or "production"
 
 # ══════════════════════════════════════════════════════════════════════════════
-# MODEL REGISTRY
+# MODEL REGISTRY — MUSE NATIVE
+# One live engine on this box (Ollama free lane). The old Gemini / Veo /
+# Imagen / MaaS ids are kept as aliases so existing model_key call sites
+# keep working — they all resolve to the native engine via
+# kaedra.core.muse_native.map_model(). No Google endpoint is called.
 # ══════════════════════════════════════════════════════════════════════════════
 
 MODELS = {
-    # Gemini 3 (High Intelligence / Reasoning)
-    "pro": "gemini-3-pro-preview",
-    "pro-image": "gemini-3-pro-image-preview",
-    "flash": "gemini-3-flash-preview",
-    
-    # Gemini 2.5 (High Performance)
-    "gemini-2.5-pro": "gemini-2.5-pro",
-    "gemini-2.5-flash": "gemini-2.5-flash",
-    "gemini-2.5-flash-lite": "gemini-2.5-flash-lite",
-    "gemini-2.5-flash-preview": "gemini-2.5-flash-preview-09-2025",
-    "gemini-2.5-flash-lite-preview": "gemini-2.5-flash-lite-preview-09-2025",
-    "gemini-2.5-flash-image": "gemini-2.5-flash-image",
-    
-    # Gemini 2.0 (Modern Base)
-    "gemini-2.0-flash": "gemini-2.0-flash-001",
-    "gemini-2.0-flash-lite": "gemini-2.0-flash-lite-001",
-    
-    # Gemma 3 (Open Models - Multimodal)
-    "gemma-3-27b": "publishers/google/models/gemma-3-27b-it",
-    "gemma-3-12b": "publishers/google/models/gemma-3-12b-it",
-    "gemma-3-4b": "publishers/google/models/gemma-3-4b-it",
-    "gemma-3-1b": "publishers/google/models/gemma-3-1b-it",
-    
-    # Visual Models (Veo & Imagen)
-    "veo-3.1": "veo-3.1-generate-001",
-    "veo-3.1-fast": "veo-3.1-fast-generate-001",
-    "veo-3": "veo-3.0-generate-001",
-    "veo-2": "veo-2.0-generate-001",
-    "imagen-4": "imagen-4.0-generate-001",
-    "imagen-4-fast": "imagen-4.0-fast-generate-001",
-    "imagen-3": "imagen-3.0-generate-002",
-    "imagen-3-fast": "imagen-3.0-fast-generate-001",
-    
-    # Partner Models (MaaS - Global Endpoint)
-    "claude-4.5-opus": "publishers/anthropic/models/claude-4.5-opus",
-    "claude-4.5-sonnet": "publishers/anthropic/models/claude-4.5-sonnet",
-    "claude-4.5-haiku": "publishers/anthropic/models/claude-4.5-haiku",
-    "claude-4-opus": "publishers/anthropic/models/claude-4-opus",
-    "claude-4-sonnet": "publishers/anthropic/models/claude-4-sonnet",
-    "mistral-large": "publishers/mistralai/models/mistral-large-2407",
-    "mistral-small": "publishers/mistralai/models/mistral-small-2503",
-    
-    # Open Models (MaaS - Global Endpoint)
-    "deepseek-r1": "publishers/deepseek/models/deepseek-r1-0528",
-    "deepseek-v3.1": "publishers/deepseek/models/deepseek-v3.1",
-    "deepseek-ocr": "publishers/deepseek/models/deepseek-ocr",
-    "llama-4-maverick": "publishers/meta/models/llama-4-maverick-17b-128e-preview",
-    "llama-4-scout": "publishers/meta/models/llama-4-scout-17b-16e-preview",
-    "qwen3-235b": "publishers/alibaba/models/qwen3-235b",
-    "qwen3-coder": "publishers/alibaba/models/qwen3-coder",
-    "qwen3-thinking": "publishers/alibaba/models/qwen3-next-80b-thinking",
-    "qwen3-instruct": "publishers/alibaba/models/qwen3-next-80b-instruct",
-    
-    # Embeddings
-    "embedding": "text-embedding-004", # Optimized for global
-    "multimodal-embedding": "multimodalembedding@001"
+    # Muse Native — live engine
+    "muse-native": MODEL_NAME,
+    "spark": MODEL_NAME,
+    "flash": MODEL_NAME,
+    "pro": MODEL_NAME,
+    "pro-image": MODEL_NAME,
+
+    # Legacy Gemini ids (aliases — resolve to the native engine)
+    "gemini-3-pro-preview": MODEL_NAME,
+    "gemini-3-flash-preview": MODEL_NAME,
+    "gemini-3-pro-image-preview": MODEL_NAME,
+    "gemini-2.5-pro": MODEL_NAME,
+    "gemini-2.5-flash": MODEL_NAME,
+    "gemini-2.5-flash-lite": MODEL_NAME,
+    "gemini-2.5-flash-preview": MODEL_NAME,
+    "gemini-2.5-flash-lite-preview": MODEL_NAME,
+    "gemini-2.5-flash-image": MODEL_NAME,
+    "gemini-2.0-flash": MODEL_NAME,
+    "gemini-2.0-flash-lite": MODEL_NAME,
+    "gemma-3-27b": MODEL_NAME,
+    "gemma-3-12b": MODEL_NAME,
+    "gemma-3-4b": MODEL_NAME,
+    "gemma-3-1b": MODEL_NAME,
+
+    # Legacy visual ids — NO native equivalent; generate_images/videos
+    # raise MuseNativeUnavailable. Kept here only so listing code that
+    # iterates MODELS does not crash; they are not runnable models.
+    "veo-3.1": MODEL_NAME,
+    "veo-3.1-fast": MODEL_NAME,
+    "veo-3": MODEL_NAME,
+    "veo-2": MODEL_NAME,
+    "imagen-4": MODEL_NAME,
+    "imagen-4-fast": MODEL_NAME,
+    "imagen-3": MODEL_NAME,
+    "imagen-3-fast": MODEL_NAME,
+
+    # Legacy partner / MaaS ids (aliases — resolve to the native engine)
+    "claude-4.5-opus": MODEL_NAME,
+    "claude-4.5-sonnet": MODEL_NAME,
+    "claude-4.5-haiku": MODEL_NAME,
+    "claude-4-opus": MODEL_NAME,
+    "claude-4-sonnet": MODEL_NAME,
+    "mistral-large": MODEL_NAME,
+    "mistral-small": MODEL_NAME,
+    "deepseek-r1": MODEL_NAME,
+    "deepseek-v3.1": MODEL_NAME,
+    "deepseek-ocr": MODEL_NAME,
+    "llama-4-maverick": MODEL_NAME,
+    "llama-4-scout": MODEL_NAME,
+    "qwen3-235b": MODEL_NAME,
+    "qwen3-coder": MODEL_NAME,
+    "qwen3-thinking": MODEL_NAME,
+    "qwen3-instruct": MODEL_NAME,
+
+    # Embeddings — native nomic-embed-text via Ollama
+    "embedding": "muse-native/nomic-embed-text",
+    "multimodal-embedding": "muse-native/nomic-embed-text",
 }
 
 MODEL_COSTS = {
-    "flash": 0.008,  # Estimated based on V2.5
-    "pro": 0.031,    # Estimated based on V2.5
-    "ultra": 0.038,  # Estimated
+    # Free lane: local Ollama, $0 per token.
+    "flash": 0.0,
+    "pro": 0.0,
+    "ultra": 0.0,
 }
 
 DEFAULT_MODEL = "flash"
 
 # ══════════════════════════════════════════════════════════════════════════════
-# VEO VIDEO MODEL REGISTRY
+# VIDEO MODEL REGISTRY — NO NATIVE EQUIVALENT
+# Veo ids are listed for compatibility only; generate_videos raises
+# MuseNativeUnavailable. Do not re-add a Google video endpoint.
 # ══════════════════════════════════════════════════════════════════════════════
 
 VEO_MODELS = {
-    "veo-3.1": "veo-3.1-generate-preview",              # Latest preview
-    "veo-3.1-fast": "veo-3.1-fast-generate-preview",    # Fast preview
-    "veo-3.0": "veo-3.0-generate-001",                  # Stable 3.0
-    "veo-3.0-fast": "veo-3.0-fast-generate-001",        # Fast 3.0
-    "veo-2": "veo-2-generate-001",                      # Legacy Veo 2
+    "veo-3.1": "veo-3.1-generate-preview",
+    "veo-3.1-fast": "veo-3.1-fast-generate-preview",
+    "veo-3.0": "veo-3.0-generate-001",
+    "veo-3.0-fast": "veo-3.0-fast-generate-001",
+    "veo-2": "veo-2-generate-001",
 }
 
 DEFAULT_VEO_MODEL = "veo-3.1"

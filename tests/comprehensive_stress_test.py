@@ -21,9 +21,9 @@ load_dotenv()
 # Set up paths
 sys.path.insert(0, str(Path(__file__).parent))
 
-from google import genai
-from google.genai import types
-from google.api_core import exceptions
+from kaedra.core.muse_native import (
+    Client, get_muse_client, types, map_model, MuseNativeUnavailable, MODEL_NAME,
+)
 
 # Kaedra Imports
 from kaedra.core.config import PROJECT_ID
@@ -33,8 +33,50 @@ from kaedra.tools.wispr import get_flow_context
 
 # Config
 TURNS = 50
-MODEL = "gemini-3-flash-preview"  # Use project standard model
-CLIENT = genai.Client(vertexai=True, project=PROJECT_ID, location="global") # Preview models require global
+MODEL = MODEL_NAME  # Muse Native (one live engine)
+CLIENT = get_muse_client()
+
+class _NativeChat:
+    """Minimal multi-turn chat over the Muse Native client.
+
+    Replaces genai `client.aio.chats.create(...)`: the native client has
+    no chat-session object, so history is kept here and sent as a list of
+    Content objects on every turn.
+    """
+
+    def __init__(self, client, model, config=None):
+        self._client = client
+        self._model = map_model(model)
+        self._config = config
+        self._history = []
+
+    def _contents(self, message):
+        contents = list(self._history)
+        contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        return contents
+
+    async def send_message(self, message):
+        response = await self._client.aio.models.generate_content(
+            model=self._model, contents=self._contents(message), config=self._config
+        )
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if response.text:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=response.text)]))
+        return response
+
+    async def send_message_stream(self, message, config=None):
+        cfg = config or self._config
+        full = ""
+        async for chunk in self._client.aio.models.generate_content_stream(
+            model=self._model, contents=self._contents(message), config=cfg
+        ):
+            if chunk.text:
+                full += chunk.text
+            yield chunk
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if full:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=full)]))
+
 
 # System Prompt including all tools
 SYSTEM_PROMPT = KAEDRA_PROFILE + """
@@ -68,10 +110,6 @@ class StressTester:
                 response = await chat.send_message(message)
                 latency = (time.perf_counter() - start) * 1000
                 return response, latency
-            except exceptions.ResourceExhausted as e:
-                print(f"  [429] Rate limit hit. Retrying in {backoff}s... (Attempt {i+1}/{max_retries})")
-                await asyncio.sleep(backoff)
-                backoff *= 2
             except Exception as e:
                 print(f"  [ERROR] {type(e).__name__}: {e}")
                 raise e
@@ -155,7 +193,7 @@ class StressTester:
             max_output_tokens=500
         )
         
-        chat = CLIENT.aio.chats.create(model=MODEL, config=chat_config)
+        chat = _NativeChat(CLIENT, MODEL, chat_config)
         
         prompts = [
             "Hi Kaedra, who are you?",
@@ -172,7 +210,7 @@ class StressTester:
         
         for i, prompt in enumerate(prompts):
             await self.run_turn(chat, i, prompt)
-            # Small delay to reduce immediate 429 risk
+            # Small delay to let the local engine breathe between turns
             await asyncio.sleep(0.5)
 
         # Final Summary

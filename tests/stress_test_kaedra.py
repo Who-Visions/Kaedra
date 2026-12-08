@@ -4,8 +4,7 @@ import random
 import statistics
 import traceback
 from datetime import datetime
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from rich.console import Console
 from rich.table import Table
 from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception
@@ -14,6 +13,49 @@ from kaedra.core.config import PROJECT_ID, MODELS
 from kaedra.core.models import AudioConfig, SessionConfig
 from kaedra.core.prompts import VOICE_SYSTEM_PROMPT
 from kaedra.core.engine import ConversationManager, KaedraVoiceEngine
+from kaedra.services.prompt import PromptService
+
+class _NativeChat:
+    """Minimal multi-turn chat over the Muse Native client.
+
+    Replaces genai `client.aio.chats.create(...)`: the native client has
+    no chat-session object, so history is kept here and sent as a list of
+    Content objects on every turn.
+    """
+
+    def __init__(self, client, model, config=None):
+        self._client = client
+        self._model = map_model(model)
+        self._config = config
+        self._history = []
+
+    def _contents(self, message):
+        contents = list(self._history)
+        contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        return contents
+
+    async def send_message(self, message):
+        response = await self._client.aio.models.generate_content(
+            model=self._model, contents=self._contents(message), config=self._config
+        )
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if response.text:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=response.text)]))
+        return response
+
+    async def send_message_stream(self, message, config=None):
+        cfg = config or self._config
+        full = ""
+        async for chunk in self._client.aio.models.generate_content_stream(
+            model=self._model, contents=self._contents(message), config=cfg
+        ):
+            if chunk.text:
+                full += chunk.text
+            yield chunk
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if full:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=full)]))
+
 
 # Retry logic for 429s and transient errors
 def is_429(exception):
@@ -72,10 +114,18 @@ async def run_stress_test(num_turns=100):
     session_config = SessionConfig(max_history_turns=50, tts_variant="flash-lite", thinking_level="LOW")
     audio_config = AudioConfig()
     
-    client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    client = get_muse_client()
     model_name = MODELS["flash"]
+    chat = _NativeChat(
+        client, model_name,
+        types.GenerateContentConfig(
+            system_instruction=VOICE_SYSTEM_PROMPT,
+            temperature=1.0,
+            max_output_tokens=500,
+        ),
+    )
     
-    conversation = ConversationManager(client, model_name, session_config, VOICE_SYSTEM_PROMPT)
+    conversation = ConversationManager(PromptService(), model_name, session_config, VOICE_SYSTEM_PROMPT)
     engine = KaedraVoiceEngine(
         mic=MockMic(), tts=MockTTS(), conversation=conversation,
         audio_config=audio_config, session_config=session_config,
@@ -109,7 +159,7 @@ async def run_stress_test(num_turns=100):
             # Watchdog for the stream loop
             try:
                 async with asyncio.timeout(20): # 20s total turn timeout
-                    stream = await send_message_with_retry(engine.conversation.chat, persona_reminder)
+                    stream = await send_message_with_retry(chat, persona_reminder)
                     async for chunk in stream:
                         if not chunk.candidates: continue
                         if first_token_time == 0:

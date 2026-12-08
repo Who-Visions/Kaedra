@@ -1,16 +1,15 @@
 """
-⛓️ StoryChainer - Gemini Cookbook Pattern
-Implements Premise -> Outline -> Beat -> Scene chaining.
-Pattern: https://github.com/google-gemini/cookbook/blob/main/examples/Story_Writing_with_Prompt_Chaining.ipynb
+⛓️ StoryChainer - Prompt Chaining
+Implements Premise -> Outline -> Beat -> Scene chaining (Muse Native).
 """
-from google.genai import types
-from kaedra.core.config import get_gemini_client
+from kaedra.core.muse_native import types
+from kaedra.core.muse_native import get_muse_client
 from kaedra.story.config import FLASH_MODEL, PRO_MODEL
 from kaedra.story.ui import log
 
 class StoryChainer:
     def __init__(self, console=None):
-        self.client = get_gemini_client()
+        self.client = get_muse_client()
         self.console = console
 
     async def chain_generation(self, user_input: str, system_prompt: str) -> str:
@@ -62,7 +61,7 @@ class StoryChainer:
         config = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=temp,
-            thinking_config=types.ThinkingConfig(thinking_budget=1024, include_thoughts=True)
+            thinking_config=types.ThinkingConfig(thinking_level="high", include_thoughts=True)
         )
         
         response = self.client.models.generate_content(

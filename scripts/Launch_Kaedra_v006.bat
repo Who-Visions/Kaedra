@@ -75,7 +75,7 @@ if not exist "run.py" (
 
 REM Check for required packages
 echo [*] Checking dependencies...
-%PYTHON_CMD% -c "import vertexai" >nul 2>&1
+%PYTHON_CMD% -c "import kaedra.core.muse_native" >nul 2>&1
 if errorlevel 1 goto :MISSING_DEPS
 goto :DEPS_OK
 
@@ -84,8 +84,8 @@ echo.
 echo [!] Missing required packages detected!
 echo.
 echo Required packages:
-echo   - google-cloud-aiplatform (vertexai)
-echo   - google-generativeai
+echo   - kaedra.core.muse_native (Muse Native client)
+echo   - ollama (local free lane, http://127.0.0.1:11434)
 echo   - python-dotenv
 echo.
 set /p INSTALL_DEPS="Would you like to install them now? (Y/N) > "
