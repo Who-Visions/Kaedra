@@ -1,34 +1,24 @@
+"""RETIRED in the Muse Native migration.
 
-import os
-import vertexai
-from vertexai.generative_models import GenerativeModel
-import time
+Verifying Gemini on Vertex AI is gone: there is no Vertex AI init, no
+GenerativeModel, and no GCP project any more. The native engine is the
+local Ollama free lane behind kaedra/core/muse_native.py.
 
-# Set credentials implicitly via environment if needed, or rely on default
-os.environ["GOOGLE_CLOUD_PROJECT"] = "gen-lang-client-0939852539"
-PROJECT_ID = "gen-lang-client-0939852539"
-LOCATION = "us-central1"
+Native equivalent: tools/verify_deployment.py (local server health +
+/v1/models) and tools/list_models.py (Muse Native health check).
 
-print(f"[*] Initializing Vertex AI for {PROJECT_ID} in {LOCATION}...")
-try:
-    vertexai.init(project=PROJECT_ID, location=LOCATION)
-    print("[*] Vertex AI Initialized.")
-except Exception as e:
-    print(f"[!] Init Failed: {e}")
-    exit(1)
+This stub exists so old runbooks fail loudly and clearly instead of
+importing a removed Google SDK. It exits 0.
+"""
 
-model_name = "gemini-3-flash-preview"
-print(f"[*] Testing model: {model_name}")
+import sys
 
-try:
-    model = GenerativeModel(model_name)
-    print("[*] Model instantiated.")
-    
-    print("[*] Sending test prompt...")
-    start = time.time()
-    response = model.generate_content("Hello, are you Gemini 3?")
-    print(f"[*] Response received in {time.time() - start:.2f}s:")
-    print(response.text)
-    print("[*] SUCCESS")
-except Exception as e:
-    print(f"[!] FAILED: {e}")
+
+def main() -> int:
+    print("[retired] tools/verify_gemini_vertex.py — Gemini-on-Vertex verification is retired.")
+    print("           Native equivalents: tools/verify_deployment.py and tools/list_models.py.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

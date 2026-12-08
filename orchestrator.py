@@ -1,8 +1,10 @@
 """
-Kaedra Orchestrator - Multi-Agent Coordination Engine
+Kaedra Orchestrator - Multi-Agent Coordination Engine (Muse Native)
 
 This module serves as the central orchestration engine for Kaedra,
-coordinating multiple AI agents through Vertex AI Reasoning Engine integration.
+coordinating multiple AI agents through the Muse Native client
+(kaedra/core/muse_native.py, local Ollama free lane). No Vertex AI,
+no Reasoning Engine, no GCP project.
 """
 
 import os
@@ -11,8 +13,13 @@ import logging
 from datetime import datetime
 from typing import Dict, List, Any, Final
 
-import vertexai
-from vertexai.preview import reasoning_engines
+from kaedra.core.config import PROJECT_ID, LOCATION
+from kaedra.core.muse_native import (
+    MODEL_NAME,
+    get_muse_client,
+    health_check,
+    map_model,
+)
 
 from scripts.agent_router import analyze_task, AGENT_REGISTRY
 from scripts.mission_planner import plan_mission, visualize_plan, MissionPlan
@@ -26,14 +33,11 @@ from scripts.browser_tools import BrowserToolsSync
 from scripts.code_execution import CodeExecutor
 from scripts.agent_communication import AgentCommunicator
 
-# === Vertex AI Configuration ===
-VERTEX_PROJECT_ID: Final[str] = "627440283840"
-VERTEX_LOCATION: Final[str] = "us-central1"
-REASONING_ENGINE_ID: Final[str] = "5765957723313143808"
-AGENT_RESOURCE_NAME: Final[str] = (
-    f"projects/{VERTEX_PROJECT_ID}/locations/{VERTEX_LOCATION}/"
-    f"reasoningEngines/{REASONING_ENGINE_ID}"
-)
+# === Muse Native Configuration ===
+# No GCP project, no Vertex AI, no Reasoning Engine resource. The agent id
+# is the local Muse Native id from kaedra/core/config.py.
+NATIVE_PROJECT_ID: Final[str] = PROJECT_ID
+NATIVE_LOCATION: Final[str] = LOCATION
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
@@ -45,7 +49,7 @@ class KaedraOrchestrator:
     """
     Main orchestrator class for Kaedra.
 
-    Coordinates multi-agent operations using Vertex AI Reasoning Engine
+    Coordinates multi-agent operations using the Muse Native engine
     for strategic intelligence and decision-making.
     """
 
@@ -54,25 +58,29 @@ class KaedraOrchestrator:
         Initialize Kaedra Orchestrator.
 
         Args:
-            model: Default Gemini model (flash, pro, ultra)
+            model: Default model routing label (flash, pro, ultra). Every
+                label resolves to the one native engine via map_model().
         """
         self.model = model
         self.models = {
-            "flash": "gemini-3-flash-preview",
-            "pro": "gemini-3-pro-preview",
-            "ultra": "gemini-3-pro-preview"
+            "flash": MODEL_NAME,
+            "pro": MODEL_NAME,
+            "ultra": MODEL_NAME,
         }
 
-        # Initialize Vertex AI
-        vertexai.init(location=VERTEX_LOCATION)
-
+        # Initialize the Muse Native client (no creds, no cloud init).
+        self.client = get_muse_client()
         try:
-            self.reasoning_engine = reasoning_engines.ReasoningEngine(AGENT_RESOURCE_NAME)
-            self.connected = True
-            logger.info("Kaedra Orchestrator online. Vertex AI connected.")
+            health = health_check()
+            self.connected = bool(health.get("ok"))
+            if self.connected:
+                logger.info("Kaedra Orchestrator online. Muse Native connected.")
+            else:
+                logger.warning("Muse Native engine unhealthy: %s", health)
+                logger.info("Orchestrator running in local mode.")
         except (RuntimeError, ValueError, AttributeError) as err:
             self.connected = False
-            logger.warning("Vertex AI connection failed: %s", err)
+            logger.warning("Muse Native connection failed: %s", err)
             logger.info("Orchestrator running in local mode.")
 
         # Initialize core tools
@@ -142,7 +150,7 @@ class KaedraOrchestrator:
         """
         analysis = analyze_task(task)
 
-        # Use Vertex AI for complex strategic analysis if connected
+        # Use Muse Native for complex strategic analysis if connected
         if self.connected and analysis["complexity"] in ["complex", "moderate"]:
             strategic_analysis = self._get_strategic_intelligence(task, analysis)
             analysis["strategic_insight"] = strategic_analysis
@@ -163,10 +171,10 @@ class KaedraOrchestrator:
 
     def _get_strategic_intelligence(self, task: str, analysis: Dict) -> str:
         """
-        Query Vertex AI Reasoning Engine for strategic intelligence.
+        Query the Muse Native engine for strategic intelligence.
         """
         if not self.connected:
-            return "Local analysis only (Vertex AI not connected)"
+            return "Local analysis only (Muse Native not connected)"
 
         try:
             agents_list = ', '.join(analysis['suggested_agents'])
@@ -185,11 +193,11 @@ class KaedraOrchestrator:
                 "Keep response tactical and concise."
             )
 
-            response = self.reasoning_engine.query(user_instruction=prompt)
-
-            if isinstance(response, dict):
-                return response.get("message", str(response))
-            return str(response)
+            response = self.client.models.generate_content(
+                model=map_model(self.models[self.model]),
+                contents=prompt,
+            )
+            return response.text or str(response)
 
         except (RuntimeError, ValueError, AttributeError) as err:
             return f"Strategic analysis unavailable: {err}"
@@ -209,7 +217,7 @@ class KaedraOrchestrator:
         agent_status.update_status("busy", task=task)
         agent_status.save()
 
-        # Agent execution logic is handled by the reasoning engine or direct API
+        # Agent execution logic is handled by the native engine or direct
         # calls in a production environment.
         result = {
             "status": "delegated",
@@ -304,7 +312,7 @@ class KaedraOrchestrator:
         return {
             "orchestrator": {
                 "status": "online" if self.connected else "local_mode",
-                "vertex_ai_connected": self.connected,
+                "muse_native_connected": self.connected,
                 "model": self.models[self.model],
                 "current_task": self.status.current_task
             },
@@ -314,7 +322,7 @@ class KaedraOrchestrator:
 
     def switch_model(self, model: str) -> bool:
         """
-        Switch Gemini model for reasoning engine.
+        Switch model routing label for the native engine.
         """
         if model not in self.models:
             return False

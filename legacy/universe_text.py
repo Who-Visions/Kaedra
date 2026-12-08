@@ -1,3 +1,4 @@
+# Migrated to Muse Native — legacy, not on any import path.
 """
 🧠 SYSTEM TERMINAL — STORYTIME ENGINE v6.0
 Enhanced: Emotion Dynamics, Context Summarization, Streaming, Tension Curves
@@ -41,8 +42,7 @@ class Mode(Enum):
     REWIND = "rewind"
     DIRECTOR = "director"
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from rich.console import Console, Group
 from rich.panel import Panel
 from rich.markdown import Markdown
@@ -87,7 +87,7 @@ THEME = Theme({
 
 console = Console(theme=THEME, highlighter=StoryHighlighter())
 
-logging.getLogger("google.generativeai").setLevel(logging.WARNING)
+logging.getLogger("kaedra.muse_native").setLevel(logging.WARNING)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logging.basicConfig(
@@ -104,8 +104,12 @@ from kaedra.services.notion import NotionService
 
 # === CONFIG ===
 # === CONFIG ===
-FLASH_MODEL = "gemini-3-flash-preview"
-PRO_MODEL = "gemini-3-pro-preview"
+# Both brains run on the one native engine now; the routing labels are
+# kept, the engine underneath is the same (see kaedra/core/muse_native.py).
+from kaedra.core.muse_native import MODEL_NAME as _NATIVE_MODEL
+
+FLASH_MODEL = _NATIVE_MODEL
+PRO_MODEL = _NATIVE_MODEL
 
 
 
@@ -564,7 +568,7 @@ def normalize_turn(t: Any) -> Dict:
 class ContextManager:
     """Manages conversation history with intelligent compression."""
     
-    def __init__(self, client: genai.Client, max_turns: int = 30):
+    def __init__(self, client: Client, max_turns: int = 30):
         self.client = client
         self.max_turns = max_turns
         self.history: List[Dict] = []
@@ -1127,7 +1131,7 @@ class StoryEngine:
         self.snapshots: List[StorySnapshot] = []
         
         # Services
-        self.client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+        self.client = get_muse_client()
         self.notion = NotionService()
         self.context = ContextManager(self.client, max_turns=30)
         self.mode_hooks = ModeTransition(self)

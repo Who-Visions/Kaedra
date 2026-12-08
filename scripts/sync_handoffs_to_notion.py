@@ -41,7 +41,7 @@ def parse_handoff_md(filepath: Path) -> dict:
     title = title_match.group(1) if title_match else filepath.stem
     
     # Extract agent name from title
-    # Agent Hierarchy: Dave (human) → Antigravity (Gemini CLI) → Kaedra (Vertex AI) → Blade/Nyx (sub-agents)
+    # Agent Hierarchy: Dave (human) → Antigravity (Gemini CLI) → Kaedra (Muse Native) → Blade/Nyx (sub-agents)
     agent = "Unknown"
     if "BLADE" in title.upper():
         agent = "Blade"

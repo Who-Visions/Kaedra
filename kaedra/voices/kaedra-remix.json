@@ -1,0 +1,24 @@
+{
+  "voice_id": "muse-voice-kaedra-remix-2",
+  "name": "Kaedra",
+  "description": "Mid-pitched, gentle, smooth, soft, faster pace. Sounds like a Black girl, seductive and sultry, low, soothing, breathy. Courageous and in charge of her body. NouGen News desk second chair: 149.2 wpm style-lock floor, voice Kore on the old Gemini desk (no Muse equivalent of Kore; closest catalog voices below). Remix (relative to muse-voice-kaedra): calmer, softer. Remix (relative to muse-voice-kaedra-remix-1): slightly lower in pitch, faster pace.",
+  "catalog_voice_id": "avocado_v2:vd3_qvd_04433",
+  "catalog_voice_name": "Calming Shawl",
+  "speed": 120,
+  "language": "en",
+  "style_notes": "",
+  "sample_text": "Hi, I'm Kaedra. Welcome to Hotel Visions, and welcome to NouGen AI.",
+  "sample_audio": "/home/hatch/workspace/Kaedra/kaedra/voices/auditions/muse-voice-kaedra-remix-2-vd3_qvd_04433.mp3",
+  "created_at": "",
+  "updated_at": "",
+  "base_voice_id": "muse-voice-kaedra-remix-1",
+  "remix_input": "slightly lower in pitch, faster pace",
+  "remix_chain": [
+    "muse-voice-kaedra",
+    "muse-voice-kaedra-remix-1"
+  ],
+  "remix_step": 2,
+  "conceptual_base": "Kore (Gemini prebuilt voice, NouGen News desk)",
+  "native_base": "muse-voice-kaedra",
+  "status": "ADOPTED 2026-12-07, Dave picked remix 2 and said yes. Now the selected speaking voice."
+}

@@ -18,7 +18,7 @@ from kaedra.story.config import Mode, FLASH_MODEL, PRO_MODEL
 from kaedra.services.cache_manager import get_cache_manager
 from kaedra.services.sync_manager import SyncManager
 from kaedra.services.notion import NotionService
-from google.genai import types
+from kaedra.core.muse_native import types
 
 def extract_notion_id(url: str) -> str:
     """Mock extractor for test."""
@@ -38,8 +38,8 @@ class KaedraMassValidation(unittest.IsolatedAsyncioTestCase):
         cls.sync_mgr = SyncManager()
 
     # --- CATEGORY 1: CORE CONNECTIVITY & CONFIG (8 tests) ---
-    def test_01_gcp_client_auth(self):
-        self.assertIsNotNone(self.engine.client, "Gemini client should be initialized")
+    def test_01_native_client_auth(self):
+        self.assertIsNotNone(self.engine.client, "Muse Native client should be initialized")
     def test_02_filesystem_integrity(self):
         from kaedra.story.engine import LORE_DIR, SESSION_DIR
         self.assertTrue(LORE_DIR.exists())

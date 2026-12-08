@@ -13,11 +13,9 @@ from dataclasses import dataclass, field, asdict
 from typing import Optional, List, Dict, Any
 import re
 import logging
-try:
-    from google.cloud import bigquery
-    HAS_BIGQUERY = True
-except ImportError:
-    HAS_BIGQUERY = False
+# Google BigQuery is removed: cloud sync is local JSON/Notion only now.
+# sync_to_bigquery()/query_bigquery() are kept as honest no-ops below.
+HAS_BIGQUERY = False
 
 try:
     from kaedra.services.notion import NotionService
@@ -58,7 +56,7 @@ class LoreDB:
     - Full-text search
     - Bidirectional link tracking
     - JSON export for human-readable storage
-    - Cloud Sync (Notion + BigQuery)
+    - Cloud Sync (Notion only; BigQuery removed)
     """
 
     # Block ID prefix for identification
@@ -102,10 +100,8 @@ class LoreDB:
         except Exception:
             self.notion = None
             
-        try:
-            self.bq_client = bigquery.Client() if HAS_BIGQUERY else None
-        except Exception:
-            self.bq_client = None
+        # No BigQuery client any more (Google dependency removed).
+        self.bq_client = None
 
         # Initialize SQLite
         self._init_db()
@@ -589,61 +585,19 @@ class LoreDB:
 
     def sync_to_bigquery(self, dataset_id: str = "lore") -> bool:
         """
-        Push blocks and links table to BigQuery for analytics.
-        Target tables: {project}.{dataset}.blocks, {project}.{dataset}.links
+        BigQuery sync has no native equivalent: the Google BigQuery
+        client is removed. Local data stays in SQLite + JSON
+        (sync_to_json). Returns False and says so plainly.
         """
-        if not self.bq_client:
-            log.warning("BigQuery client not available.")
-            return False
-
-        # 1. Prepare Blocks Data
-        conn = self._conn()
-        blocks = [dict(row) for row in conn.execute("SELECT * FROM blocks").fetchall()]
-        links = [dict(row) for row in conn.execute("SELECT * FROM links").fetchall()]
-        conn.close()
-
-        # Add metadata
-        now = datetime.now().isoformat()
-        for b in blocks:
-            b["synced_at"] = now
-            b["world_id"] = self.world_id
-
-        for l in links:
-            l["world_id"] = self.world_id
-
-        # 2. Upload to BigQuery
-        try:
-            # table_id = f"{self.bq_client.project}.{dataset_id}.blocks"
-            table_blocks = f"{dataset_id}.blocks"
-            table_links = f"{dataset_id}.links"
-
-            # Insert blocks (streaming)
-            errors_b = self.bq_client.insert_rows_json(table_blocks, blocks)
-            if errors_b:
-                log.error(f"BigQuery Blocks Insert Errors: {errors_b}")
-
-            # Insert links (streaming)
-            errors_l = self.bq_client.insert_rows_json(table_links, links)
-            if errors_l:
-                log.error(f"BigQuery Links Insert Errors: {errors_l}")
-
-            log.info(f"BigQuery Sync: {len(blocks)} blocks, {len(links)} links")
-            return True
-
-        except Exception as e:
-            log.error(f"BigQuery Sync Failed: {e}")
-            return False
+        log.warning(
+            "BigQuery sync unavailable natively (Google BigQuery removed); "
+            "lore stays in local SQLite + JSON.")
+        return False
 
     def query_bigquery(self, sql: str) -> List[dict]:
-        """Execute a read-only query on BigQuery."""
-        if not self.bq_client:
-            return []
-        try:
-            query_job = self.bq_client.query(sql)
-            return [dict(row) for row in query_job]
-        except Exception as e:
-            log.error(f"BigQuery Query Failed: {e}")
-            return []
+        """BigQuery queries are unavailable natively (see sync_to_bigquery)."""
+        log.warning("BigQuery query unavailable natively (Google BigQuery removed).")
+        return []
 
     # ═══════════════════════════════════════════════════════════════════════════
     # STATS

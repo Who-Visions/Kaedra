@@ -6,19 +6,11 @@ Main CLI entry point with command parsing and dispatch.
 import sys
 import random
 import platform
-import warnings
 import subprocess
 from datetime import datetime
 
-import vertexai
-
-# Suppress known Vertex AI deprecation warning from SDK
-warnings.filterwarnings(
-    "ignore",
-    message="This feature is deprecated as of June 24, 2025",
-    category=UserWarning,
-    module=r"vertexai\..*",
-)
+# No Vertex AI any more: the Muse Native client needs no init, no
+# credentials, and no deprecation-warning suppression.
 
 from ..core.version import __version__, __codename__
 from ..core.config import (
@@ -31,7 +23,13 @@ from ..services.memory import MemoryService
 from ..services.kaedra_logging import LoggingService
 from ..services.prompt import PromptService
 from ..services.web import WebService
-from ..services import VIDEO_AVAILABLE, VisualService
+try:
+    from ..services.visual import VisualService
+    VIDEO_AVAILABLE = True
+except Exception:
+    VisualService = None
+    VIDEO_AVAILABLE = False
+from ..core.tools import FREE_TOOLS
 from ..agents.kaedra import KaedraAgent
 from ..agents.blade import BladeAgent
 from ..agents.nyx import NyxAgent
@@ -86,9 +84,9 @@ def print_help():
 ╠═══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                               ║
 ║  MODEL SWITCHING                                                              ║
-║    /flash      → Gemini 3 Flash Preview (~$0.008) ⚡ FAST                     ║
-║    /pro        → Gemini 3 Pro Preview (~$0.031) 🎯 BALANCED                   ║
-║    /ultra      → Gemini 3 Pro Preview (~$0.038) 🔥 POWERFUL                   ║
+║    /flash      → Muse Native (fast) ⚡ FAST                                 ║
+║    /pro        → Muse Native (deep) 🎯 BALANCED                              ║
+║    /ultra      → Muse Native (deep) 🔥 POWERFUL                              ║
 ║    /models     → Show available models                                        ║
 ║                                                                               ║
 ║  AGENT COMMUNICATION                                                          ║
@@ -110,10 +108,10 @@ def print_help():
 ║                                                                               ║
   ║  WEB TOOLS                                                                    ║
   ║    /fetch [url]    → Fetch and read any webpage                              ║
-  ║    /search [query] → Web search (uses Vertex AI grounding)                    ║
+  ║    /search [query] → Web search (Muse Native tools)                          ║
   ║                                                                               ║
   ║  VIDEO GENERATION                                                             ║
-  ║    /video [prompt] → Generate video from text (Veo 3.1)                      ║
+  ║    /video [prompt] → Generate video (unavailable natively)                   ║
   ║    /videoimg [p]   → Generate image first, then video                         ║
   ║    /extend [file]  → Extend existing video                                    ║
   ║    /veomodel       → Show/switch Veo models                                   ║
@@ -128,8 +126,7 @@ def print_help():
 ║    /help           → Show this reference                                      ║
 ║    /exit           → Disconnect                                               ║
 ║                                                                               ║
-║  COST GUIDE (per ~2000 token query)                                           ║
-║    Flash: ~$0.008  │  Pro: ~$0.031  │  Ultra: ~$0.038                         ║
+║  COST GUIDE: Muse Native runs on the local free lane — $0 per query.        ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝{Colors.RESET}
     """)
 
@@ -234,9 +231,8 @@ def main():
 
     print_banner()
 
-    # Initialize Vertex AI
-    print(f"{Colors.DIM}[*] Connecting to {LOCATION}...{Colors.RESET}")
-    vertexai.init(location=LOCATION)
+    # Muse Native needs no init: the local engine is always available.
+    print(f"{Colors.DIM}[*] Connecting to Muse Native (local)...{Colors.RESET}")
 
     # Initialize services
     memory = MemoryService()
@@ -311,21 +307,21 @@ def main():
                     current_model = "flash"
                     prompt.set_model(current_model)
                     print(f"{Colors.system_tag()} ⚡ Model: {MODELS[current_model]}")
-                    print(f"         Cost: ~${MODEL_COSTS[current_model]}/query | Speed: FAST")
+                    print(f"         Cost: $0/query (local free lane) | Speed: FAST")
                     continue
 
                 if cmd == "/pro":
                     current_model = "pro"
                     prompt.set_model(current_model)
                     print(f"{Colors.system_tag()} 🎯 Model: {MODELS[current_model]}")
-                    print(f"         Cost: ~${MODEL_COSTS[current_model]}/query | Balance: OPTIMAL")
+                    print(f"         Cost: $0/query (local free lane) | Balance: OPTIMAL")
                     continue
 
                 if cmd == "/ultra":
                     current_model = "ultra"
                     prompt.set_model(current_model)
                     print(f"{Colors.system_tag()} 🔥 Model: {MODELS[current_model]}")
-                    print(f"         Cost: ~${MODEL_COSTS[current_model]}/query | Power: MAXIMUM")
+                    print(f"         Cost: $0/query (local free lane) | Power: MAXIMUM")
                     continue
 
                 if cmd in ["/models", "/status"]:
@@ -344,7 +340,7 @@ def main():
 
                 if cmd == "/caps":
                     print(f"\n{Colors.GOLD}[KAEDRA v{__version__} CAPABILITIES]{Colors.RESET}")
-                    print(f"\n  🧠 AI/ML: Vertex AI, Gemini (Flash/Pro/Ultra), Vision, Speech, TTS")
+                    print(f"\n  🧠 AI/ML: Muse Native (local Ollama free lane)")
                     print(f"  🔥 Firebase: Hosting, RTDB, Storage, Auth, FCM")
                     print(f"  🗺️  Maps: Geocoding, Directions, Places, Routes")
                     print(f"  🌤️  Weather: Weather API, Air Quality, Solar")
@@ -451,7 +447,7 @@ def main():
                         continue
 
                     print(f"\n{Colors.NEON_CYAN}[WEB SEARCH]{Colors.RESET} Searching for: {query}")
-                    print(f"{Colors.DIM}Using Vertex AI Google Search grounding...{Colors.RESET}\n")
+                    print(f"{Colors.DIM}Using Muse Native web search...{Colors.RESET}\n")
 
                     # Use KAEDRA with grounding for search
                     print(f"{Colors.kaedra_tag()} Searching...")
@@ -695,15 +691,15 @@ def main():
                 if active_agent == "nyx":
                     nyx_triggers = {
                         "market": lambda: nyx.get_tool_data("hacker_news", limit=5),
-                        "news": lambda: nyx.get_tool_data("google_news", topic="technology", num_results=5) if "google_news" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
-                        "trends": lambda: nyx.get_tool_data("google_trends") if "google_trends" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
+                        "news": lambda: nyx.get_tool_data("news", topic="technology", num_results=5) if "news" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
+                        "trends": lambda: nyx.get_tool_data("trends") if "trends" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
                         "crypto": lambda: nyx.get_tool_data("crypto_price", coin_id="bitcoin"),
                         "bitcoin": lambda: nyx.get_tool_data("crypto_price", coin_id="bitcoin"),
                         "price": lambda: nyx.get_tool_data("crypto_price", coin_id="bitcoin"),
                         "scan": lambda: nyx.scan_signals(),
                         "signals": lambda: nyx.scan_signals(),
                         "weather": lambda: nyx.get_tool_data("weather", location="London"),
-                        "search": lambda: nyx.get_tool_data("google_search", query=user_input.replace("search", "").strip(), num_results=5) if "google_search" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
+                        "search": lambda: nyx.get_tool_data("web_search", query=user_input.replace("search", "").strip(), num_results=5) if "web_search" in FREE_TOOLS else nyx.get_tool_data("hacker_news", limit=5),
                         "youtube": lambda: nyx.get_tool_data("youtube_search", query=user_input.replace("youtube", "").strip(), max_results=5) if "youtube_search" in FREE_TOOLS else None,
                     }
 

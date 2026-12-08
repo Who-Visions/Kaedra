@@ -1,21 +1,24 @@
 """
-KAEDRA v1.0 - Text-to-Speech Service
-Supports Gemini Generative TTS and Google Cloud TTS with streaming capabilities.
+KAEDRA v1.0 - Text-to-Speech Service — Muse Native edition.
+
+There is NO native text-to-speech engine on this box: both the old
+Gemini generative TTS path and the Google Cloud TTS path are removed.
+TTSService keeps its public surface (speak / begin_stream / stop /
+is_speaking / worker) so the voice engine keeps running, but speak()
+is a no-op that says so plainly, begin_stream() returns None (forcing
+the oneshot path, which also no-ops), and _speak_gemini() raises
+MuseNativeUnavailable. Local audio playback (sounddevice) is untouched.
 """
 
-import base64
 import queue
 import threading
 from typing import Optional
 
-from google import genai
-from google.genai import types
-try:
-    from google.cloud import texttospeech
-except ImportError:
-    texttospeech = None
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
+# Google Cloud TTS is removed; there is no cloud TTS client any more.
+texttospeech = None
 
-from kaedra.core.config import MODELS, PROJECT_ID, LOCATION
+from kaedra.core.config import MODELS
 
 # Audio playback (only works on machines with audio output)
 try:
@@ -71,7 +74,7 @@ class StreamWorker:
                     pcm_24k, _ = audioop.ratecv(pcm_data, 2, 1, 8000, 24000, None)
                     final_data = np.frombuffer(pcm_24k, dtype=np.int16)
                 else:
-                    # Assume LINEAR16 24kHz (Gemini/Cloud Oneshots)
+                    # Assume LINEAR16 24kHz PCM
                     final_data = np.frombuffer(data_bytes, dtype=np.int16)
 
                 # DEBUG TRACE
@@ -101,8 +104,12 @@ class StreamWorker:
 
 
 class StreamingSession:
-    """Manages a single streaming session to Google Cloud TTS."""
-    def __init__(self, client, config, persona_prompt=None):
+    """Streaming TTS session — no-op stub (no native streaming TTS).
+
+    Kept so code that constructed one keeps its shape; start() does
+    nothing and feed_text()/end() just drain the queue.
+    """
+    def __init__(self, client=None, config=None, persona_prompt=None):
         self._client = client
         self._config = config
         self._persona_prompt = persona_prompt
@@ -111,40 +118,8 @@ class StreamingSession:
         self._generator_thread = None
 
     def start(self, output_callback):
-        """Start the streaming request and feed output to callback."""
-        def request_gen():
-            # Initial config request
-            yield texttospeech.StreamingSynthesizeRequest(streaming_config=self._config)
-
-            first_chunk = True
-            while not self._stop_event.is_set() or not self._q.empty():
-                try:
-                    text = self._q.get(timeout=0.1)
-                    if text:
-                        prompt = self._persona_prompt if first_chunk else None
-
-                        yield texttospeech.StreamingSynthesizeRequest(
-                            input=texttospeech.StreamingSynthesisInput(
-                                text=text,
-                                prompt=prompt
-                            )
-                        )
-                        first_chunk = False
-                except queue.Empty:
-                    continue
-
-        def run_stream():
-            """Execute and consume the streaming request."""
-            try:
-                responses = self._client.streaming_synthesize(request_gen())
-                for response in responses:
-                    if response.audio_content:
-                        output_callback(response.audio_content, "mulaw")
-            except (RuntimeError, ValueError, AttributeError) as stream_err:
-                print(f"[!] TTS Stream Error: {stream_err}")
-
-        self._generator_thread = threading.Thread(target=run_stream, daemon=True)
-        self._generator_thread.start()
+        """No native streaming TTS — nothing is started."""
+        print("[!] TTS streaming unavailable natively (no TTS engine).")
 
     def feed_text(self, text: str):
         self._q.put(text)
@@ -173,7 +148,7 @@ class TTSService:
             model_key = "tts"
         self.model = MODELS.get(model_key, "en-US-Journey-F")
 
-        # Persona for Gemini-TTS (Steering)
+        # Persona prompt (kept for any future local TTS)
         self.persona_prompt = (
             "You are Kaedra, the Shadow Tactician. "
             "Speak with a natural, conversational AAVE flow—direct, confident, and professional. "
@@ -182,12 +157,12 @@ class TTSService:
 
     @property
     def client(self):
-        """Lazy-loaded Vertex Gemini Client."""
+        """Lazy-loaded Muse Native client (text only)."""
         if not self._client:
             try:
-                self._client = genai.Client(vertexai=True, project=PROJECT_ID, location=LOCATION)
+                self._client = get_muse_client()
             except Exception as e:
-                print(f"[!] Warning: TTSService failed to init Gemini client: {e}")
+                print(f"[!] Warning: TTSService failed to init Muse Native client: {e}")
                 self._client = None
         return self._client
 
@@ -238,176 +213,40 @@ class TTSService:
     def begin_stream(self) -> Optional[StreamingSession]:
         """
         Start a new TTS stream session.
-        Returning None forces the engine to use speak() (oneshot).
+        Always returns None: there is no native streaming TTS, and
+        returning None forces the engine to use speak() (oneshot),
+        which is also a no-op natively.
         """
-        # Gemini 2.5 supports streaming audio via Bidi-Live API.
-        # This class uses genai.generate_content for TTS.
-        if "gemini" in self.model.lower():
-            return None
-
-        if not texttospeech:
-            return None
-
-        if not self._streaming_client:
-            # Use regional endpoint for stability with new Gemini TTS models
-            api_ep = (f"{LOCATION}-texttospeech.googleapis.com"
-                      if LOCATION != "global" else "texttospeech.googleapis.com")
-            self._streaming_client = texttospeech.TextToSpeechClient(
-                client_options={
-                    "api_endpoint": api_ep,
-                    "quota_project_id": PROJECT_ID
-                }
-            )
-
-        # Parse voice details
-        language_code = "en-US"
-        voice_name = self.model
-        model_name = None
-
-        # Handle Gemini format "model:voice"
-        if ":" in self.model:
-            model_name, voice_name = self.model.split(":", 1)
-
-        # Handle Chirp/Cloud naming specifically
-        if "-" in voice_name and not model_name:
-            parts = voice_name.split("-")
-            if len(parts) >= 2: language_code = f"{parts[0]}-{parts[1]}"
-
-        config = texttospeech.StreamingSynthesizeConfig(
-            voice=texttospeech.VoiceSelectionParams(
-                language_code=language_code,
-                name=voice_name,
-                model_name=model_name
-            ),
-            streaming_audio_config=texttospeech.StreamingAudioConfig(
-                audio_encoding=texttospeech.AudioEncoding.MULAW,
-                sample_rate_hertz=8000
-            ),
-        )
-
-        session = StreamingSession(self._streaming_client, config, persona_prompt=self.persona_prompt if model_name else None)
-        session.start(self.worker.add)
-        return session
+        return None
 
     def speak(self, text: str):
-        """Standard oneshot speak with Gemini fallback."""
-        if "gemini" in self.model.lower():
-            try:
-                self._speak_gemini(text)
-            except (RuntimeError, ValueError, AttributeError) as gem_err:
-                print(f"[!] Gemini TTS Error: {gem_err} - Falling back to Cloud")
-                try:
-                    self._speak_cloud_oneshot(text)
-                except (RuntimeError, ValueError, AttributeError):
-                    pass
-        else:
-            try:
-                self._speak_cloud_oneshot(text)
-            except (RuntimeError, ValueError, AttributeError) as tts_err:
-                print(f"[!] TTS Error: {tts_err}")
+        """Oneshot speak — no-op natively (no TTS engine).
+
+        Prints once per call site instead of raising, so the voice
+        engine's turn loop keeps running with text only.
+        """
+        print("[!] TTS unavailable natively: Muse Native has no "
+              "text-to-speech engine; skipping spoken output.")
 
     def _speak_cloud_oneshot(self, text: str):
-        """Execute a standard cloud TTS synthesis."""
-        if not texttospeech:
-            return
-
-        try:
-            api_endpoint = (f"{LOCATION}-texttospeech.googleapis.com"
-                            if LOCATION != "global" else "texttospeech.googleapis.com")
-            client = texttospeech.TextToSpeechClient(
-                client_options={
-                    "api_endpoint": api_endpoint,
-                    "quota_project_id": PROJECT_ID
-                }
-            )
-
-            language_code = "en-US"
-            voice_name = self.model
-            model_name = None
-
-            if ":" in self.model:
-                model_name, voice_name = self.model.split(":", 1)
-
-            if "-" in voice_name and not model_name:
-                parts = voice_name.split("-")
-                if len(parts) >= 2:
-                    language_code = f"{parts[0]}-{parts[1]}"
-
-            synthesis_input = texttospeech.SynthesisInput(
-                text=text,
-                prompt=self.persona_prompt if model_name else None
-            )
-            voice = texttospeech.VoiceSelectionParams(
-                language_code=language_code,
-                name=voice_name,
-                model_name=model_name
-            )
-            audio_config = texttospeech.AudioConfig(
-                audio_encoding=texttospeech.AudioEncoding.LINEAR16
-            )
-
-            req = {"input": synthesis_input, "voice": voice, "audio_config": audio_config}
-            response = client.synthesize_speech(request=req)
-
-            data = response.audio_content
-            if data.startswith(b'RIFF'):
-                data = data[44:] # Simple strip
-            self.worker.add(data)
-
-        except (RuntimeError, ValueError, AttributeError) as synth_err:
-            print(f"[!] OneShot Error: {synth_err}")
+        """Google Cloud TTS is removed — no-op."""
+        print("[!] Cloud TTS unavailable natively (Google Cloud TTS removed).")
 
     def _speak_gemini(self, text: str):
-        """Use Gemini Generative TTS with optimized streaming."""
-        # Parse model and voice: "gemini-2.5-flash-tts:Kore"
-        if ":" in self.model:
-            model_id, voice_name = self.model.split(":", 1)
-        else:
-            model_id = "gemini-2.5-flash-preview-tts"
-            voice_name = "Kore"
-
-        # OPTIMIZED: Minimal prompt = faster TTFA (Time To First Audio)
-        # The voice and model already carry the character
-        director_prompt = text  # Direct text, no wrapper
-
-        try:
-            response_stream = self.client.models.generate_content_stream(
-                model=model_id,
-                contents=director_prompt,
-                config=types.GenerateContentConfig(
-                    speech_config=types.SpeechConfig(
-                        voice_config=types.VoiceConfig(
-                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                                voice_name=voice_name,
-                            )
-                        )
-                    ),
-                ),
-            )
-
-            for chunk in response_stream:
-                if not chunk.candidates:
-                    continue
-                part = chunk.candidates[0].content.parts[0]
-
-                # Immediate playback on audio chunks
-                if part.inline_data:
-                    raw = part.inline_data.data
-                    if isinstance(raw, str):
-                        raw = base64.b64decode(raw)
-                    if raw:
-                        self.worker.add(raw)
-
-        except (RuntimeError, ValueError, AttributeError) as gem_err:
-            print(f"[!] Gemini TTS Error: {gem_err}")
+        """Generative TTS is removed — raises honestly."""
+        raise MuseNativeUnavailable(
+            "Text-to-speech has no Muse Native equivalent on this box: "
+            "the old generative TTS path is removed and no audio is faked."
+        )
 
     def stop(self):
         """Stop all playback."""
-        self.worker.stop_all()
+        if self.worker:
+            self.worker.stop_all()
 
     def is_speaking(self) -> bool:
         """Check if audio is currently playing."""
-        return self.worker.is_busy()
+        return self.worker.is_busy() if self.worker else False
 
 if __name__ == "__main__":
     # Test

@@ -1,98 +1,24 @@
+"""RETIRED in the Muse Native migration.
+
+Google OAuth (google_auth_oauthlib / google.oauth2) is gone: Gmail and
+Calendar auth now lives in the Muse connectors, not in a token file in
+this repo. There is nothing to run here — use the connected Gmail /
+Calendar connectors (see kaedra/services/google_workspace.py, which
+drives them through `hatch_gws_cli`).
+
+This stub exists so old runbooks fail loudly and clearly instead of
+importing a removed Google SDK. It exits 0.
 """
-Google Workspace OAuth Flow for Kaedra
-Run once to authenticate and save refresh token.
-"""
-import os
-import json
-from pathlib import Path
-from google_auth_oauthlib.flow import InstalledAppFlow
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
 
-# Paths - tools/google_auth.py -> kaedra/config
-ROOT = Path(__file__).parent.parent  # kaedra_proper
-CONFIG_DIR = ROOT / "kaedra" / "config"
-CLIENT_SECRET = CONFIG_DIR / "google_oauth_client.json"
-TOKEN_FILE = CONFIG_DIR / "google_token.json"
+import sys
 
 
-# Scopes for Google Workspace access
-SCOPES = [
-    'https://www.googleapis.com/auth/gmail.modify',
-    'https://www.googleapis.com/auth/calendar',
-    'https://www.googleapis.com/auth/drive',
-    'https://www.googleapis.com/auth/documents',
-    'https://www.googleapis.com/auth/spreadsheets',
-    'https://www.googleapis.com/auth/tasks',
-    'https://www.googleapis.com/auth/contacts.readonly',
-]
+def main() -> int:
+    print("[retired] tools/google_auth.py — Google OAuth is retired in the Muse Native migration.")
+    print("           Gmail/Calendar auth now lives in the Muse connectors (hatch_gws_cli);")
+    print("           see kaedra/services/google_workspace.py. No token file is used.")
+    return 0
 
-
-def authenticate():
-    """Run OAuth flow and save credentials."""
-    creds = None
-    
-    # Check for existing token
-    if TOKEN_FILE.exists():
-        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
-        print(f"✅ Found existing token: {TOKEN_FILE}")
-    
-    # Refresh or get new token
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            print("🔄 Refreshing expired token...")
-            creds.refresh(Request())
-        else:
-            if not CLIENT_SECRET.exists():
-                print(f"❌ Client secret not found: {CLIENT_SECRET}")
-                return None
-            
-            print("🌐 Opening browser for Google OAuth consent...")
-            flow = InstalledAppFlow.from_client_secrets_file(
-                str(CLIENT_SECRET), SCOPES
-            )
-            creds = flow.run_local_server(port=0)
-        
-        # Save token
-        TOKEN_FILE.write_text(creds.to_json())
-        print(f"✅ Token saved to: {TOKEN_FILE}")
-    
-    return creds
-
-def test_connection(creds):
-    """Quick test of Gmail connection."""
-    try:
-        from googleapiclient.discovery import build
-        
-        # Test Gmail
-        gmail = build('gmail', 'v1', credentials=creds)
-        profile = gmail.users().getProfile(userId='me').execute()
-        print(f"📧 Gmail connected: {profile['emailAddress']}")
-        
-        # Test Calendar
-        cal = build('calendar', 'v3', credentials=creds)
-        calendars = cal.calendarList().list(maxResults=3).execute()
-        print(f"📅 Calendar connected: {len(calendars.get('items', []))} calendars found")
-        
-        # Test Drive
-        drive = build('drive', 'v3', credentials=creds)
-        about = drive.about().get(fields='user').execute()
-        print(f"📁 Drive connected: {about['user']['displayName']}")
-        
-        return True
-    except Exception as e:
-        print(f"❌ Connection test failed: {e}")
-        return False
 
 if __name__ == "__main__":
-    print("=" * 50)
-    print("Google Workspace OAuth for Kaedra")
-    print("=" * 50)
-    
-    creds = authenticate()
-    if creds:
-        print("\n--- Testing Connections ---")
-        test_connection(creds)
-        print("\n✅ Google Workspace integration ready!")
-    else:
-        print("\n❌ Authentication failed.")
+    sys.exit(main())

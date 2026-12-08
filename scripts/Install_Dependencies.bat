@@ -49,8 +49,8 @@ echo.
 echo [*] Installing KAEDRA Dependencies...
 echo.
 echo This will install:
-echo   - google-cloud-aiplatform (Vertex AI)
-echo   - google-generativeai (Gemini)
+echo   - kaedra.core.muse_native (Muse Native client, no cloud deps)
+echo   - ollama (local free lane, http://127.0.0.1:11434)
 echo   - python-dotenv (Environment variables)
 echo.
 

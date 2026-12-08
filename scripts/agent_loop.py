@@ -43,7 +43,7 @@ console = Console()
 # ============================================================================
 
 class Config:
-    PROJECT_ID = "gen-lang-client-0939852539"
+    PROJECT_ID = "muse-native"  # Was a GCP project id; retired in the Muse Native migration.
     MAX_LOOPS = 50
     LOOP_DELAY = 10  # seconds
     STAGNATION_THRESHOLD = 3  # loops without progress

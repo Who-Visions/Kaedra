@@ -10,7 +10,7 @@ import time
 from typing import Dict, Any, Optional
 from dataclasses import dataclass, field
 
-from ..core.google_tools import GOOGLE_TOOLS
+from kaedra.core.muse_tools import MUSE_TOOLS
 from .web import WebService
 from .prompt import PromptService
 
@@ -80,7 +80,7 @@ class ResearchService:
         try:
             # 1. Search
             logger.info(f"Researching: {task.query}")
-            search_results = GOOGLE_TOOLS["google_search"](task.query, num_results=5)
+            search_results = MUSE_TOOLS["web_search"](task.query, num_results=5)
 
             if search_results.get("status") == "error":
                 raise Exception(f"Search failed: {search_results.get('message')}")
@@ -120,7 +120,7 @@ class ResearchService:
             # Sources
             """
 
-            # Use Gemini 3 Pro for synthesis if available
+            # Use the native "pro" brain for synthesis if available
             result = await self.prompt_service.generate_async(
                 prompt=prompt,
                 model_key="pro",

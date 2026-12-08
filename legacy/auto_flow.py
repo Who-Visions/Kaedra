@@ -1,3 +1,4 @@
+# Migrated to Muse Native — legacy, not on any import path.
 #!/usr/bin/env python
 """
 KAEDRA AUTO FLOW (Unified Engine)
@@ -31,7 +32,8 @@ from kaedra.services.mic import MicrophoneService
 from kaedra.services.tts import TTSService
 from kaedra.services.lifx import LIFXService
 from kaedra.core.engine import ConversationManager
-from google import genai
+from kaedra.services.prompt import PromptService
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 import os
 from dotenv import load_dotenv
 
@@ -163,14 +165,9 @@ class UnifiedFlowEngine(KaedraVoiceEngine):
             await self._shutdown()
 
 async def main():
-    # 1. Load Keys
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    if not gemini_key:
-        print("Error: GEMINI_API_KEY not found in .env")
-        return
-
+    # 1. Muse Native client — no API key, no Google endpoint.
     # 2. Setup Services
-    client = genai.Client(api_key=gemini_key, http_options={'api_version': 'v1alpha'})
+    get_muse_client()  # Fail fast if the native engine is unreachable.
     
     # Safe LIFX Init
     try:
@@ -201,7 +198,7 @@ async def main():
     
     # Conversation
     # FIX: Use VOICE_SYSTEM_PROMPT, not KAEDRA_PROFILE
-    convo = ConversationManager(client, "gemini-3-flash-preview", session_cfg, VOICE_SYSTEM_PROMPT)
+    convo = ConversationManager(PromptService(), "flash", session_cfg, VOICE_SYSTEM_PROMPT)
     
     # 3. Initialize Unified Engine
     engine = UnifiedFlowEngine(
@@ -211,7 +208,7 @@ async def main():
         audio_config=audio_cfg,
         session_config=session_cfg,
         lifx=lifx,
-        model_name="gemini-3-flash-preview",
+        model_name="flash",
         stt_model="distil-small.en" # Redundant as we use FastFlowService internally
     )
     
