@@ -1,62 +1,24 @@
+"""RETIRED in the Muse Native migration.
+
+Deploying Kaedra to Vertex AI Reasoning Engine is gone: there is no GCP
+project, no staging bucket, and no ReasoningEngine.create call any more.
+Kaedra runs natively on this box — the live server is server.py /
+kaedra/api/main.py on http://127.0.0.1:8080, backed by the Muse Native
+client (kaedra/core/muse_native.py, local Ollama free lane).
+
+This stub exists so old runbooks fail loudly and clearly instead of
+importing a removed Google SDK. It exits 0.
 """
-Kaedra Reasoning Engine - Correct Minimal Implementation
-Following Vertex AI Reasoning Engine requirements exactly.
-"""
+
+import sys
 
 
+def main() -> int:
+    print("[retired] tools/deploy_reasoning_engine.py — Vertex AI Reasoning Engine deployment is retired.")
+    print("           Native equivalent: run the local server (server.py, http://127.0.0.1:8080)")
+    print("           backed by kaedra/core/muse_native.py. No GCP deployment exists any more.")
+    return 0
 
 
-# Deployment script
 if __name__ == "__main__":
-    import vertexai
-    from vertexai.preview import reasoning_engines
-    
-    PROJECT = "gen-lang-client-0939852539"
-    LOCATION = "us-central1"
-    BUCKET = "gs://gen-lang-client-0939852539-kaedra-staging"
-    
-    vertexai.init(project=PROJECT, location=LOCATION, staging_bucket=BUCKET)
-    
-    print(f"[*] Deploying Kaedra to {LOCATION}...")
-    print(f"[*] Bucket: {BUCKET}\n")
-    
-    from kaedra.agents.kaedra import KaedraAgent
-    
-    # Instantiate the REAL AGENT locally
-    # Note: KaedraAgent.__init__ is effectively empty/safe (lazy loading).
-    agent_instance = KaedraAgent()
-    
-    remote_app = reasoning_engines.ReasoningEngine.create(
-        agent_instance,
-        requirements=[
-            "google-cloud-aiplatform>=1.79.0",
-            "google-genai>=0.3.0",
-            "google-cloud-storage>=2.14.0",
-            "notion-client>=2.0.0",
-            "httpx>=0.27.0",
-            "pydantic>=2.0.0",
-            "pytz>=2024.1",
-            "python-dotenv>=1.0.0",
-            "requests>=2.31.0",
-            "beautifulsoup4>=4.12.0",
-            "pillow>=10.0.0",
-            "uvicorn>=0.23.0",
-            "fastapi>=0.100.0",
-            "cloudpickle>=3.0.0",
-            "nest_asyncio>=1.5.0"
-        ],
-        sys_version="3.12", # Back to 3.12 (User confirmed Infra OK)
-        extra_packages=["kaedra"], # CRITICAL FIX: Upload local package
-        display_name="kaedra-v0.0.6-prod",
-        description="Kaedra - Strategic Intelligence Partner (Prod)"
-    )
-    
-    print("\n✅ [SUCCESS] Kaedra deployed!")
-    print(f"📍 Resource: {remote_app.resource_name}\n")
-    
-    # Save ID
-    with open("REASONING_ENGINE_ID.txt", "w") as f:
-        f.write(remote_app.resource_name)
-    
-    print("Test with:")
-    print(f'  response = remote_app.query("Yo, status check")')
+    sys.exit(main())

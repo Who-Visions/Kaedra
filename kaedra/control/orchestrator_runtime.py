@@ -19,7 +19,7 @@ class OrchestratorRuntime:
         self.slack = slack
         self.policy = PolicyEngine()
         
-        # In-Memory State (For MVP - Production should use Firestore)
+        # In-Memory State (local only — Firestore removed)
         self.active_tasks = {} 
         self.kill_switch = False
         self.budgets = {
@@ -87,7 +87,7 @@ class OrchestratorRuntime:
 
     async def approve_request(self, task_id: str):
         """Manually approve a blocked task."""
-        # In real impl, fetch task payload from Firestore/Notion
+        # In real impl, fetch task payload from local state/Notion
         logger.info(f"✅ Manually Approving {task_id}")
         await self._execute_action(task_id, "manual.approval", {})
         return "APPROVED"
@@ -130,7 +130,7 @@ class OrchestratorRuntime:
         """Execute (Stub)."""
         logger.info(f"🚀 Executing Action for {task_id}...")
         self.active_tasks[task_id] = "RUNNING"
-        # In real impl, this calls Vertex/Tools
+        # In real impl, this calls the Muse Native agent/tools
         await asyncio.sleep(1)
         del self.active_tasks[task_id]
         logger.info(f"✅ Action Complete for {task_id}")

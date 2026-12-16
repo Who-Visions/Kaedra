@@ -105,44 +105,46 @@ class GmailNotionBridge:
         return True
 
     def run(self, query: str = "VeilVerse", limit: int = 5):
-        """Find emails and push to Notion."""
+        """Find emails and push to Notion (via the Muse Gmail connector).
+
+        Was: googleapiclient service built from an OAuth token
+        (self.google._get_service('gmail', 'v1')). That service is gone.
+        Now: MuseWorkspaceService.list_emails() through the Muse Gmail
+        connector. It returns subject/sender/snippet only — no full body,
+        no server-side query — so filtering is local and the snippet is
+        what gets vaulted (flagged as such in the page body).
+        """
         print(f"🔍 Searching Gmail for: '{query}'...")
-        
-        service = self.google._get_service('gmail', 'v1')
-        if not service:
-            print("❌ Google Service not initialized.")
+
+        emails = self.google.list_emails(max_results=50)
+        if not emails:
+            print("   No matching emails found.")
             return
 
-        # Search for messages
-        results = service.users().messages().list(userId='me', q=query, maxResults=limit).execute()
-        messages = results.get('messages', [])
-        
+        query_lower = query.lower()
+        messages = [
+            m for m in emails
+            if query_lower in (m.get("subject", "") + " " + m.get("snippet", "")).lower()
+        ]
+
         if not messages:
             print("   No matching emails found.")
             return
 
         success = 0
-        for msg in messages:
-            # Check if already processed (could use a local cache or a 'Processed' label)
-            # For now, we'll just pull the metadata
-            m = service.users().messages().get(userId='me', id=msg['id']).execute()
-            headers = m.get('payload', {}).get('headers', [])
-            subject = next((h['value'] for h in headers if h['name'] == 'Subject'), 'No Subject')
-            sender = next((h['value'] for h in headers if h['name'] == 'From'), 'Unknown')
-            
-            # Simple body extraction (Plain text)
-            parts = m.get('payload', {}).get('parts', [])
-            body = m.get('snippet', '') # Fallback to snippet if multipart is complex
-            
-            # If we want full body, we'd need to parse data from parts.
-            # Keeping it simple for the bridge.
-            
-            if self.push_to_notion(subject, sender, body, msg['id']):
+        for msg in messages[:limit]:
+            subject = msg.get("subject", "No Subject")
+            sender = msg.get("from", "Unknown")
+            # Snippet only — the Muse Gmail connector exposes no full body.
+            body = msg.get("snippet", "") + (
+                "\n\n[NOTE: snippet only — full body is not available "
+                "via the Muse Gmail connector.]"
+            )
+
+            if self.push_to_notion(subject, sender, body, msg["id"]):
                 success += 1
-                # Mark as read or add label?
-                # service.users().messages().modify(userId='me', id=msg['id'], body={'removeLabelIds': ['UNREAD']}).execute()
-        
-        print(f"✅ Successfully ingested {success}/{len(messages)} emails to Notion.")
+
+        print(f"✅ Successfully ingested {success}/{len(messages[:limit])} emails to Notion.")
 
 if __name__ == "__main__":
     bridge = GmailNotionBridge()

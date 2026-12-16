@@ -19,8 +19,7 @@ from dataclasses import dataclass, field
 
 from kaedra.core.config import KAEDRA_HOME
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 from rich.prompt import Prompt, Confirm
 from rich.panel import Panel
 from rich.markdown import Markdown
@@ -353,9 +352,9 @@ class StoryEngine:
         self.mice = MiceManager(self.doctrine)
 
         # API Client (Vertex AI) - Using Shared Singleton
-        from kaedra.core.config import get_gemini_client
-        self.client = get_gemini_client()
-        # Initialize with Safe Buffer for Gemini 2.0 Flash (1M limit)
+        from kaedra.core.muse_native import get_muse_client
+        self.client = get_muse_client()
+        # Native engine context window (local model; see ContextManager)
         # Deferring context, council, router, prompts to lazy properties
         from kaedra.core.retry import RetryPolicy
         self.retry_policy = RetryPolicy(max_attempts=3)
@@ -537,7 +536,7 @@ class StoryEngine:
         # We need a PromptService instance. 
         # Since StoryEngine doesn't have a direct one, we'll use a temporary one or initialize it.
         from kaedra.services.prompt import PromptService
-        prompt_svc = PromptService(project=self.client.vertexai.project if self.client else None)
+        prompt_svc = PromptService()
         
         # We need to convert history to string for PromptService or adapt PromptService
         # For now, let's just use the last user message as the prompt and history as context
@@ -584,7 +583,7 @@ Output:
         judge_config = types.GenerateContentConfig(
             temperature=0.1,
             max_output_tokens=2048,
-            thinking_config=types.ThinkingConfig(thinking_budget=1024, include_thoughts=True),
+            thinking_config=types.ThinkingConfig(thinking_level="high", include_thoughts=True),
             response_mime_type="application/json",
         )
         try:
@@ -627,7 +626,7 @@ Output:
             "notion": bool(NOTION_TOKEN),
             "lifx": self.lights.lifx.enabled if (self.lights and self.lights.lifx) else False,
             "razer": (self.lights.razer.connected if (self.lights and self.lights.razer) else False),
-            "gemini": bool(PROJECT_ID)
+            "muse_native": True
         }
 
     async def _handle_command(self, line: str) -> EngineResponse:
@@ -658,7 +657,7 @@ Output:
 
         if cmd == "debug":
             status = self._get_service_statuses()
-            self.console.print(f"[bold yellow]Service Status:[/] Notion:{status['notion']} LIFX:{status['lifx']} Razer:{status['razer']} Gemini:{status['gemini']}")
+            self.console.print(f"[bold yellow]Service Status:[/] Notion:{status['notion']} LIFX:{status['lifx']} Razer:{status['razer']} MuseNative:{status['muse_native']}")
             if self.lights.lifx and self.lights.lifx.enabled:
                 try:
                     lights = self.lights.lifx.list_lights()
@@ -857,7 +856,7 @@ Output:
         if not prompt:
             return EngineResponse(text="[ERROR] Please provide a prompt. Usage: :visual <description>")
 
-        mode = "Video (Veo)" if video else "Image (Gemini 3)"
+        mode = "Video (unavailable natively)" if video else "Image (unavailable natively)"
         self.console.print(f"[bold magenta]>> [VISUAL] Generating {mode}...[/]")
         self.console.print(f"[dim]Prompt: {prompt}[/]")
 
@@ -1213,7 +1212,7 @@ Output:
                 max_output_tokens=max_tokens,
                 tools=ENGINE_TOOLS,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-                thinking_config=types.ThinkingConfig(thinking_budget=1024, include_thoughts=True)
+                thinking_config=types.ThinkingConfig(thinking_level="high", include_thoughts=True)
             )
 
             # Use helper method
@@ -1305,7 +1304,11 @@ Output:
                 if getattr(p, "thought", False):
                     self.console.print(Panel(p.text, title="Thinking", style="italic blue", border_style="blue"))
 
-            fcs = [p.function_call for p in (model_content.parts or []) if p.function_call]
+            # Native Part has no function_call: the native text engine never
+            # returns tool calls, so this is always empty — use getattr so
+            # the loop degrades to plain text generation instead of crashing.
+            fcs = [getattr(p, "function_call", None) for p in (model_content.parts or [])
+                   if getattr(p, "function_call", None)]
             if not fcs:
                 final_text = response.text or ""
                 break
@@ -1318,23 +1321,15 @@ Output:
                 try:
                     result = self._execute_tool(name, args)
                     self.console.print(f"   [dim]Result: {str(result)[:100]}...[/]")
+                    # Native Part has no function_response field: carry the
+                    # tool result as plain text the model can read.
                     tool_parts.append(
-                        types.Part(
-                            function_response=types.FunctionResponse(
-                                name=name,
-                                response={"result": result}
-                            )
-                        )
+                        types.Part(text=f"[TOOL RESULT {name}]: {result}")
                     )
                 except Exception as e:
                     self.console.print(f"[red]Error in {name}: {e}[/]")
                     tool_parts.append(
-                        types.Part(
-                            function_response=types.FunctionResponse(
-                                name=name,
-                                response={"error": str(e)}
-                            )
-                        )
+                        types.Part(text=f"[TOOL ERROR {name}]: {e}")
                     )
 
             tool_content = types.Content(role="user", parts=tool_parts)
@@ -2039,10 +2034,10 @@ OUTPUT (Markdown):
             url = await asyncio.to_thread(create_screenplay_doc, title, screenplay_text, folder_id)
 
             if url:
-                self.console.print(f"[green]✅ Exported to Google Docs:[/]")
+                self.console.print(f"[green]✅ Exported to local Markdown:[/]")
                 self.console.print(f"[link={url}]{url}[/link]")
             else:
-                self.console.print("[red]❌ Export failed. Run: python tools/google_auth.py[/]")
+                self.console.print("[red]❌ Export failed.[/]")
             return True
 
         if cmd == "research":

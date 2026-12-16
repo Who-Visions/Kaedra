@@ -80,7 +80,7 @@ FLEET_CLOUDRUN = {
     "DAV1D": "https://dav1d-322812104986.us-central1.run.app",
     "RHEA": "https://rhea-noir-145241643240.us-central1.run.app",
     "VISIONS": "https://visions-assistant-service-885670388176.us-central1.run.app",
-    "KAEDRA": "https://kaedra-69017097813.us-central1.run.app",
+    "KAEDRA": "http://127.0.0.1:8080",  # Local Muse Native server (was a Cloud Run URL)
     "BANDIT": "https://bandit-849984150802.us-central1.run.app",
     "IRIS": "https://mineral-subject-487519-v6.us-central1.run.app"
 }
@@ -1033,99 +1033,13 @@ def run_diagnostics(silent=False):
             else:
                 opensky_status = f"OFFLINE ({str(e)})"
 
-    # 6. Gmail Telemetry Probe (Checks recent unread messages — graceful skip if no token)
-    gmail_refresh = env_vars.get("GMAIL_REFRESH_TOKEN", "")
-    gmail_client_id = env_vars.get("GMAIL_CLIENT_ID", "")
-    gmail_client_secret = env_vars.get("GMAIL_CLIENT_SECRET", "")
-    gmail_status = "NO_TOKEN (Run auth_gmail.py to configure)"
-
-    # Also try loading from OAuth JSON templates if env vars are empty
-    if not gmail_client_id or not gmail_client_secret:
-        oauth_dir = "/Users/kushboygroup/The Observatory/credentials/oauth"
-        if os.path.exists(oauth_dir):
-            for jf in glob.glob(os.path.join(oauth_dir, "*.json")):
-                try:
-                    with open(jf, "r", encoding="utf-8") as fj:
-                        cfg = json.load(fj)
-                        inst = cfg.get("installed", {})
-                        sec = inst.get("client_secret", "")
-                        if sec and sec != "PASTE_YOUR_CLIENT_SECRET_HERE":
-                            gmail_client_id = inst.get("client_id", "")
-                            gmail_client_secret = sec
-                            break
-                except Exception:
-                    pass
-
-    if gmail_refresh and gmail_client_id and gmail_client_secret:
-        try:
-            start_t = time.perf_counter()
-            context = ssl._create_unverified_context()
-            # Refresh access token
-            token_payload = urllib.parse.urlencode({
-                "client_id": gmail_client_id,
-                "client_secret": gmail_client_secret,
-                "refresh_token": gmail_refresh,
-                "grant_type": "refresh_token"
-            }).encode("utf-8")
-            token_req = urllib.request.Request(
-                "https://oauth2.googleapis.com/token",
-                data=token_payload,
-                headers={"Content-Type": "application/x-www-form-urlencoded"}
-            )
-            with urllib.request.urlopen(token_req, timeout=2.0, context=context) as t_resp:
-                t_data = json.loads(t_resp.read().decode("utf-8"))
-                access_token = t_data.get("access_token", "")
-
-            if access_token:
-                # Query Gmail for recent unread messages
-                gmail_url = "https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=1&q=is:unread"
-                gmail_req = urllib.request.Request(
-                    gmail_url,
-                    headers={"Authorization": f"Bearer {access_token}", "User-Agent": "KaedraProbe/1.0"}
-                )
-                with urllib.request.urlopen(gmail_req, timeout=2.0, context=context) as g_resp:
-                    g_data = json.loads(g_resp.read().decode("utf-8"))
-                    total_unread = g_data.get("resultSizeEstimate", 0)
-                    messages = g_data.get("messages", [])
-
-                    if messages:
-                        # Fetch the top message metadata for the subject line
-                        msg_id = messages[0]["id"]
-                        detail_url = f"https://gmail.googleapis.com/gmail/v1/users/me/messages/{msg_id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From"
-                        detail_req = urllib.request.Request(
-                            detail_url,
-                            headers={"Authorization": f"Bearer {access_token}", "User-Agent": "KaedraProbe/1.0"}
-                        )
-                        with urllib.request.urlopen(detail_req, timeout=2.0, context=context) as d_resp:
-                            d_data = json.loads(d_resp.read().decode("utf-8"))
-                            headers_list = d_data.get("payload", {}).get("headers", [])
-                            subject = "No Subject"
-                            sender = "Unknown"
-                            for h in headers_list:
-                                if h["name"] == "Subject":
-                                    subject = h["value"]
-                                if h["name"] == "From":
-                                    sender = h["value"]
-                                    # Clean sender to just name
-                                    if "<" in sender:
-                                        sender = sender.split("<")[0].strip().strip('"')
-
-                            if len(subject) > 60:
-                                subject = subject[:57] + "..."
-                            elapsed = int((time.perf_counter() - start_t) * 1000)
-                            gmail_status = f"ONLINE ({elapsed}ms, {total_unread} unread • Latest: \"{subject}\" from {sender})"
-                    else:
-                        elapsed = int((time.perf_counter() - start_t) * 1000)
-                        gmail_status = f"ONLINE ({elapsed}ms, Inbox clear — 0 unread)"
-        except Exception as e:
-            if hasattr(e, "code") and e.code == 401:
-                gmail_status = "AUTH_EXPIRED (Refresh token revoked or expired)"
-            elif hasattr(e, "code") and e.code == 403:
-                gmail_status = "FORBIDDEN (Scope not granted — re-run auth_gmail.py)"
-            else:
-                gmail_status = f"OFFLINE ({str(e)})"
-    elif gmail_refresh and (not gmail_client_id or not gmail_client_secret):
-        gmail_status = "NO_CREDENTIALS (Paste client_secret in OAuth JSON template)"
+    # 6. Gmail Telemetry Probe — RETIRED in the Muse Native migration.
+    # The old probe refreshed a Google OAuth token and called Google's
+    # OAuth token and Gmail REST endpoints directly. Those Google
+    # endpoints are gone: Gmail now goes through the Muse Gmail connector
+    # (see kaedra/services/google_workspace.py). No token refresh and no
+    # Google API call happens here any more.
+    gmail_status = "RETIRED (Google Gmail API removed in Muse Native migration; use the Muse Gmail connector)"
 
     # Step 8: Gemma 4 Status Checking & Liveness
     if ollama_running and gemma_loaded:

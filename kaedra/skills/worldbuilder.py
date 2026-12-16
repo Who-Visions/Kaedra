@@ -17,13 +17,12 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from pathlib import Path
 
-# Try to import Gemini, fallback to mock
-try:
-    from google import genai
-    from google.genai import types
-    GEMINI_AVAILABLE = True
-except ImportError:
-    GEMINI_AVAILABLE = False
+# Muse Native is always available; fallback templates remain for offline use
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
+
+# Muse Native is always available on this box (local Ollama free lane);
+# there is no Google SDK to fall back from.
+MUSE_NATIVE_AVAILABLE = True
 
 
 # ============================================================================
@@ -158,8 +157,8 @@ class RecursiveWorldBuilder:
     def __init__(self, model: str = "gemini-2.0-flash"):
         self.model = model
         self.client = None
-        if GEMINI_AVAILABLE:
-            self.client = genai.Client()
+        if MUSE_NATIVE_AVAILABLE:
+            self.client = get_muse_client()
     
     # ========================================================================
     # Layer 1: World Generator
@@ -496,8 +495,8 @@ class LifeSimulationEngine:
     def __init__(self, model: str = "gemini-2.0-flash"):
         self.model = model
         self.client = None
-        if GEMINI_AVAILABLE:
-            self.client = genai.Client()
+        if MUSE_NATIVE_AVAILABLE:
+            self.client = get_muse_client()
         self.transcript: List[Dict[str, str]] = []
         self.character_state: Dict[str, Any] = {}
     

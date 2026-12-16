@@ -133,12 +133,12 @@ def main():
         {
             "name": "Kaedra",
             "codename": "Shadow Tactician",
-            "platform": "Vertex AI Cloud Run",
+            "platform": "Muse Native (local)",
             "role": "API services, fleet coordination, lore management",
             "level": 2,
             "status": "Active",
-            "api_endpoint": "https://kaedra-69017097813.us-central1.run.app",
-            "notes": "FastAPI service on Cloud Run. Speaks AAVE, thinks tactically."
+            "api_endpoint": "http://127.0.0.1:8080",
+            "notes": "FastAPI service, local Muse Native server. Speaks AAVE, thinks tactically."
         },
         {
             "name": "Blade",

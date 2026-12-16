@@ -1,48 +1,58 @@
 """
-Google Workspace Service for Kaedra
-Handles Gmail, Calendar, and other Workspace APIs.
+Muse Workspace Service for Kaedra (replaces the Google Workspace service).
+
+Handles Gmail and Calendar through the Muse connectors — the same
+`hatch_gws_cli` the main agent uses. No googleapiclient, no OAuth token
+file, no service account, no credentials in this repo. If a connector
+is not connected, calls return [] / raise a clear error instead of
+pretending to work.
+
+YouTube Data API methods are gone: there is no Muse Native equivalent
+(list_channel_videos now raises MuseNativeUnavailable).
 """
+
+import json
+import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
 from datetime import datetime, timedelta
 
-class GoogleWorkspaceService:
+from kaedra.core.muse_native import MuseNativeUnavailable
+
+GWS_CLI = "/opt/hatch/bin/hatch_gws_cli"
+
+
+class MuseWorkspaceService:
+    """Gmail + Calendar via the Muse Google Workspace connectors."""
+
     def __init__(self, token_path: Optional[Path] = None):
+        # token_path accepted for call-site compatibility and ignored:
+        # auth lives in the Muse connector, not in a token file.
         self.root = Path(__file__).parent.parent.parent
-        self._token_path_str = str(token_path) if token_path else str(self.root / "kaedra" / "config" / "google_token.json")
+        self._token_path_str = str(token_path) if token_path else ""
         self._creds = None
         self._services = {}
 
     @property
     def creds(self):
-        """Lazy-loaded credentials."""
-        if not self._creds:
-            try:
-                path = Path(self._token_path_str)
-                if path.exists():
-                    self._creds = Credentials.from_authorized_user_file(self._token_path_str)
-                else:
-                    # print(f"[info] Google token not found at {path}")
-                    pass
-            except Exception as e:
-                print(f"[!] Failed to load Google credentials: {e}")
-        return self._creds
+        """No credentials are held by this service (connector-owned)."""
+        return None
 
-    def _get_service(self, name: str, version: str):
-        if not self.creds:
-            return None
-        key = f"{name}_{version}"
-        if key not in self._services:
-            self._services[key] = build(name, version, credentials=self.creds)
-        return self._services[key]
+    def _run(self, *args: str) -> Dict:
+        result = subprocess.run([GWS_CLI, *args], capture_output=True,
+                                text=True, timeout=60)
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"Muse Workspace connector failed: {result.stderr.strip()[:300]}")
+        try:
+            return json.loads(result.stdout) if result.stdout.strip() else {}
+        except json.JSONDecodeError:
+            return {"raw": result.stdout}
 
     def __getstate__(self):
-        """Exclude unpicklable creds and service objects."""
         state = self.__dict__.copy()
-        if "_creds" in state: del state["_creds"]
-        if "_services" in state: del state["_services"]
+        state.pop("_creds", None)
+        state.pop("_services", None)
         return state
 
     def __setstate__(self, state):
@@ -51,89 +61,61 @@ class GoogleWorkspaceService:
         self._services = {}
 
     def list_emails(self, max_results: int = 5) -> list:
-        """Fetch news emails from inbox."""
-        service = self._get_service('gmail', 'v1')
-        if not service: return []
-
-        results = service.users().messages().list(userId='me', labelIds=['INBOX'], maxResults=max_results).execute()
-        messages = results.get('messages', [])
-
+        """Fetch recent inbox mail via the Gmail connector."""
+        try:
+            data = self._run("gmail", "+triage", "--query", "in:inbox",
+                             "--max", str(max_results), "--format", "json")
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            print(f"[!] list_emails failed: {e}")
+            return []
         emails = []
-        for msg in messages:
-            m = service.users().messages().get(userId='me', id=msg['id'], format='metadata', metadataHeaders=['Subject', 'From', 'Date']).execute()
-            headers = m.get('payload', {}).get('headers', [])
-            subject = next((h['value'] for h in headers if h['name'] == 'Subject'), 'No Subject')
-            sender = next((h['value'] for h in headers if h['name'] == 'From'), 'Unknown')
-            date = next((h['value'] for h in headers if h['name'] == 'Date'), 'Unknown')
+        for m in data.get("messages", []):
             emails.append({
-                "id": msg['id'],
-                "subject": subject,
-                "from": sender,
-                "date": date,
-                "snippet": m.get('snippet', '')
+                "id": m.get("id", ""),
+                "subject": m.get("subject", "No Subject"),
+                "from": m.get("from", "Unknown"),
+                "date": m.get("date", "Unknown"),
+                "snippet": m.get("snippet", ""),
             })
         return emails
 
     def list_events(self, days: int = 1) -> list:
-        """Fetch calendar events for the next X days."""
-        service = self._get_service('calendar', 'v3')
-        if not service: return []
-
-        now = datetime.utcnow().isoformat() + 'Z'
-        end = (datetime.utcnow() + timedelta(days=days)).isoformat() + 'Z'
-
-        events_result = service.events().list(
-            calendarId='primary', timeMin=now, timeMax=end,
-            singleEvents=True, orderBy='startTime'
-        ).execute()
-
-        return events_result.get('items', [])
+        """Fetch calendar events for the next X days via the Calendar connector."""
+        try:
+            data = self._run("calendar", "+agenda", "--format", "json")
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            print(f"[!] list_events failed: {e}")
+            return []
+        events = data.get("events", data if isinstance(data, list) else [])
+        if not isinstance(events, list):
+            return []
+        now = datetime.now()
+        end = now + timedelta(days=days)
+        out = []
+        for ev in events:
+            start = ev.get("start", {})
+            start_raw = start.get("dateTime") or start.get("date") or ""
+            try:
+                start_dt = datetime.fromisoformat(start_raw.replace("Z", "+00:00"))
+            except (ValueError, TypeError):
+                out.append(ev)
+                continue
+            if now - timedelta(days=1) <= start_dt <= end:
+                out.append(ev)
+        return out
 
     def list_tasks(self, max_results: int = 10) -> list:
-        """Fetch tasks from the primary task list."""
-        service = self._get_service('tasks', 'v1')
-        if not service: return []
-
-        results = service.tasklists().list(maxResults=1).execute()
-        tasklists = results.get('items', [])
-        if not tasklists: return []
-
-        list_id = tasklists[0]['id']
-        tasks_result = service.tasks().list(tasklist=list_id, maxResults=max_results).execute()
-        return tasks_result.get('items', [])
+        """Tasks have no Muse connector on this box."""
+        print("[!] list_tasks: no Tasks connector — returning []")
+        return []
 
     def list_channel_videos(self, channel_handle: str, max_results: int = 50) -> List[Dict]:
-        """Fetch videos from a channel using YouTube Data API."""
-        service = self._get_service('youtube', 'v3')
-        if not service: return []
+        """YouTube Data API is gone; no Muse Native equivalent."""
+        raise MuseNativeUnavailable(
+            "YouTube channel lookup is unavailable natively: the YouTube "
+            "Data API is a Google API and has been removed."
+        )
 
-        # 1. Resolve handle to channel ID (if starts with @)
-        search_res = service.search().list(
-            q=channel_handle,
-            type='channel',
-            part='id,snippet',
-            maxResults=1
-        ).execute()
 
-        items = search_res.get('items', [])
-        if not items: return []
-
-        channel_id = items[0]['id']['channelId']
-
-        # 2. List videos
-        videos_res = service.search().list(
-            channelId=channel_id,
-            part='id,snippet',
-            order='date',
-            type='video',
-            maxResults=max_results
-        ).execute()
-
-        videos = []
-        for v in videos_res.get('items', []):
-            videos.append({
-                "id": v['id']['videoId'],
-                "title": v['snippet']['title'],
-                "url": f"https://www.youtube.com/watch?v={v['id']['videoId']}"
-            })
-        return videos
+# Backwards-compatible alias for existing import sites.
+GoogleWorkspaceService = MuseWorkspaceService

@@ -5,7 +5,7 @@ import random
 from pathlib import Path
 from typing import List, Optional, Any
 
-from google.genai import types
+from kaedra.core.muse_native import types
 from rich.console import Console
 
 from kaedra.story.config import FLASH_MODEL
@@ -55,7 +55,7 @@ class CouncilManager:
                 text = " ".join([p.get("text", "") for p in parts])
                 context_text += f"{role.upper()}: {text}\n"
             else:
-                # Assuming Content object (google.genai.types.Content)
+                # Assuming Content object (kaedra.core.muse_native.types.Content)
                 # handle turn.parts which is list of Part objects
                 for part in turn.parts:
                     if hasattr(part, 'text') and part.text:

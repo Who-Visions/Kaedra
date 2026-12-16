@@ -2,9 +2,6 @@ import asyncio
 import os
 import sys
 
-# Set env for local running
-os.environ["GOOGLE_CLOUD_PROJECT"] = "gen-lang-client-0939852539" # Kaedra project
-
 from kaedra.services.wispr import WisprService
 from kaedra.services.memory import MemoryService
 # prompt_service is no longer needed for memory bank ingestion
@@ -36,7 +33,7 @@ async def process_transcript(sem, transcript, current, total, memory_service):
             print(f"[{current}/{total}] Error: {e}")
 
 async def main():
-    print(f"[*] Initializing Memory Service (Vertex AI)...")
+    print(f"[*] Initializing Memory Service (Muse Native)...")
     try:
         memory_service = MemoryService()
     except Exception as e:

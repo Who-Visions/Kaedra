@@ -15,8 +15,7 @@ from pathlib import Path
 from typing import List, Optional, Dict
 
 import pytz
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 from kaedra.core.config import MODELS, PROJECT_ID, LOCATION
 from kaedra.core.models import SessionConfig, AudioConfig, ConversationTurn, SessionStats, SessionState
 from kaedra.services.prompt import PromptService
@@ -97,7 +96,7 @@ class KaedraVoiceEngine: # pylint: disable=too-many-instance-attributes
     def __init__(self, mic: MicrophoneService, tts: TTSService,
                  conversation: ConversationManager, audio_config: AudioConfig,
                  session_config: SessionConfig, lifx: LIFXService,
-                 model_name: str = "gemini-3-flash-preview",
+                 model_name: str = "muse-native",
                  stt_model: str = "distil-large-v3"): # pylint: disable=too-many-arguments,too-many-positional-arguments
         """
         Initialize the Kaedra Voice Engine.
@@ -109,7 +108,7 @@ class KaedraVoiceEngine: # pylint: disable=too-many-instance-attributes
             audio_config: Configuration for audio levels and thresholds.
             session_config: General session settings.
             lifx: LIFX service for hardware light control.
-            model_name: Default Gemini model to use.
+            model_name: Default Muse Native model to use.
             stt_model: Whisper model size for transcription.
         """
         self.mic = mic
@@ -293,7 +292,7 @@ class KaedraVoiceEngine: # pylint: disable=too-many-instance-attributes
         return None
 
     def _prepare_model_parts(self, transcription: str, active_skill, audio_data: Optional[bytes]) -> List[types.Part]:
-        """Prepare content parts for the Gemini model."""
+        """Prepare content parts for the Muse Native model."""
         tz_eastern = pytz.timezone('US/Eastern')
         current_time = datetime.now(tz_eastern).strftime("%I:%M %p on %A, %B %d, %Y")
         
@@ -311,7 +310,7 @@ class KaedraVoiceEngine: # pylint: disable=too-many-instance-attributes
         return [types.Part.from_text(text=prompt)]
 
     async def _process_stream(self, stream):
-        """Handle the response stream from the Gemini model."""
+        """Handle the response stream from the Muse Native model."""
         t0 = time.time()
         first_token_time, response_buffer, tts_stream, tts_started, in_metadata = 0, "", None, False, False
         

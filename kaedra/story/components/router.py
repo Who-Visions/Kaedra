@@ -1,6 +1,6 @@
 import json
 from typing import Dict, Any, List, Optional
-from google.genai import types
+from kaedra.core.muse_native import types
 from kaedra.story.config import FLASH_MODEL
 
 class EngineRouter:

@@ -12,8 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 from kaedra.services.notion import NotionService, retry_with_backoff
 from kaedra.story.docs_export import get_file_link # Although we use it for local docs, keeping for parity
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from kaedra.core.config import PROJECT_ID
 
 # Direct import of helper from ingest_youtube if possible, else we redefine
@@ -168,22 +167,12 @@ def main():
     elif args.channel:
         print(f"📺 Fetching videos from channel: {args.channel}")
         
-        # Try native Google API first
-        try:
-            from kaedra.services.google_workspace import GoogleWorkspaceService
-            workspace = GoogleWorkspaceService()
-            videos_data = workspace.list_channel_videos(args.channel, max_results=args.limit)
-            if videos_data:
-                print(f"   ✅ [API] Found {len(videos_data)} videos")
-                links = [v["url"] for v in videos_data]
-        except Exception as e:
-            print(f"   ⚠️ Google API listing failed: {e}")
-        
-        # Fallback to yt-dlp
-        if not links:
-            print(f"   🔄 Falling back to yt-dlp for listing...")
-            videos_data = get_channel_videos(args.channel, limit=args.limit)
-            links = [v["url"] for v in videos_data]
+        # NOTE: the YouTube Data API path is retired in the Muse Native
+        # migration (workspace.list_channel_videos raises
+        # MuseNativeUnavailable). Channel listing goes through yt-dlp only.
+        print(f"   🔄 Listing channel via yt-dlp...")
+        videos_data = get_channel_videos(args.channel, limit=args.limit)
+        links = [v["url"] for v in videos_data]
     else:
         links_path = Path(args.links)
         if links_path.exists():
@@ -221,8 +210,7 @@ def main():
             transcript = get_transcript(video["id"], video["title"])
             if not transcript: continue
 
-            # 3. AI Summary (15s backoff handled in Gemini calls if wrapped, or just here)
-            # For now, let's assume Gemini is stable, but we should add backoff to summarize_lore too if it hit 429
+            # 3. AI Summary via the Muse Native client (see tools/ingest_youtube.py)
             ai_summary = summarize_lore(transcript, video["title"])
 
             # 4. Push to Notion with 15s Backoff

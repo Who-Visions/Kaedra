@@ -7,15 +7,55 @@ import asyncio
 import time
 import statistics
 from datetime import datetime
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from rich.console import Console
 
 from kaedra.core.config import PROJECT_ID, MODELS
 from kaedra.core.models import SessionConfig
 from kaedra.core.prompts import VOICE_SYSTEM_PROMPT
-from kaedra.core.engine import ConversationManager
 from kaedra.services.tts import TTSService
+
+class _NativeChat:
+    """Minimal multi-turn chat over the Muse Native client.
+
+    Replaces genai `client.aio.chats.create(...)`: the native client has
+    no chat-session object, so history is kept here and sent as a list of
+    Content objects on every turn.
+    """
+
+    def __init__(self, client, model, config=None):
+        self._client = client
+        self._model = map_model(model)
+        self._config = config
+        self._history = []
+
+    def _contents(self, message):
+        contents = list(self._history)
+        contents.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        return contents
+
+    async def send_message(self, message):
+        response = await self._client.aio.models.generate_content(
+            model=self._model, contents=self._contents(message), config=self._config
+        )
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if response.text:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=response.text)]))
+        return response
+
+    async def send_message_stream(self, message, config=None):
+        cfg = config or self._config
+        full = ""
+        async for chunk in self._client.aio.models.generate_content_stream(
+            model=self._model, contents=self._contents(message), config=cfg
+        ):
+            if chunk.text:
+                full += chunk.text
+            yield chunk
+        self._history.append(types.Content(role="user", parts=[types.Part(text=message)]))
+        if full:
+            self._history.append(types.Content(role="model", parts=[types.Part(text=full)]))
+
 
 # Mixed prompts for realistic testing
 PROMPTS = [
@@ -47,11 +87,18 @@ async def run_100_turn_test():
     console.print(f"[dim]Measuring optimized TTS latency[/dim]\n")
     
     session_config = SessionConfig(max_history_turns=50, thinking_level="minimal")
-    client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    client = get_muse_client()
     
     # TTS with Stealth 500X output
     tts = TTSService(model_variant="hifi-kore", device_name_filter="Stealth 500X")
-    conversation = ConversationManager(client, "gemini-3-flash-preview", session_config, VOICE_SYSTEM_PROMPT)
+    conversation = _NativeChat(
+        client, "flash",
+        types.GenerateContentConfig(
+            system_instruction=VOICE_SYSTEM_PROMPT,
+            temperature=1.0,
+            max_output_tokens=500,
+        ),
+    )
     
     metrics = []
     
@@ -73,7 +120,7 @@ async def run_100_turn_test():
             response_text = ""
             
             async with asyncio.timeout(15):
-                active_chat = conversation.get_active_chat(prompt)
+                active_chat = conversation
                 stream = await active_chat.send_message_stream(message=message)
                 async for chunk in stream:
                     if not chunk.candidates: continue

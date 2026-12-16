@@ -6,11 +6,9 @@ from datetime import datetime
 from uuid import uuid4
 from dataclasses import dataclass, field
 
-# Google Cloud Imports
-try:
-    from google.cloud import firestore
-except ImportError:
-    firestore = None
+# No Firestore any more: run state is in-memory only (see
+# OrchestratorRuntime). The old google.cloud.firestore import is removed.
+firestore = None
 
 from kaedra.control.policy import PolicyEngine, RiskProfile
 from kaedra.services.slack_bot import SlackService

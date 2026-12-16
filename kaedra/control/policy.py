@@ -46,7 +46,7 @@ class PolicyEngine:
                 score += 5
                 factors.append("Internal Slack Post")
 
-        elif event_type == "vertex.generate":
+        elif event_type == "muse.generate":
             cost_est = payload.get("estimated_cost", 0.0)
             if cost_est > 1.0:
                 score += self.WEIGHT_HIGH_COST

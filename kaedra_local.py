@@ -5,10 +5,13 @@ Entry point for local interaction with the Kaedra Orchestrator.
 Provides a command-line interface for multi-agent coordination.
 """
 
+"""Kaedra Local CLI — Muse Native edition (no Vertex AI / Reasoning Engine)."""
+
 from typing import Dict, Final, Any
 
-import vertexai
-from vertexai.preview import reasoning_engines
+from kaedra.core.config import AGENT_RESOURCE_NAME as _CONFIG_AGENT_RESOURCE, MODELS as _NATIVE_MODELS
+from kaedra.core.muse_native import MODEL_NAME, MuseNativeUnavailable
+from kaedra.services.prompt import PromptService
 
 from orchestrator import KaedraOrchestrator
 from scripts.status_monitor import visualize_system_health
@@ -16,16 +19,16 @@ from scripts.agent_router import AGENT_REGISTRY
 from scripts.mission_planner import plan_mission, visualize_plan
 
 # === Configuration ===
-AGENT_RESOURCE_NAME: Final[str] = (
-    "projects/627440283840/locations/us-central1/"
-    "reasoningEngines/5765957723313143808"
-)
+# Agent identity is the local Muse Native id (kaedra/core/config.py).
+# There is no Vertex Reasoning Engine resource any more.
+AGENT_RESOURCE_NAME: Final[str] = _CONFIG_AGENT_RESOURCE
 
-# Model shortcuts
+# Model shortcuts — routing labels only. Every label resolves to the one
+# native engine (MODEL_NAME) via kaedra/core/muse_native.map_model().
 MODELS: Final[Dict[str, str]] = {
-    "flash": "gemini-3-flash-preview",
-    "pro": "gemini-3-pro-preview",
-    "ultra": "gemini-3-pro-preview",
+    "flash": _NATIVE_MODELS["flash"],
+    "pro": _NATIVE_MODELS["pro"],
+    "ultra": _NATIVE_MODELS["pro"],
 }
 
 # Core behavioral profile for KAEDRA
@@ -86,7 +89,7 @@ def print_banner() -> None:
 ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝{Colors.RESET}
     {Colors.YELLOW}{Colors.BOLD}KAEDRA v4.1 - ORCHESTRATOR EDITION{Colors.RESET}
     {Colors.CYAN}Shadow Tactician | Multi-Agent Orchestrator{Colors.RESET}
-    {Colors.YELLOW}Who Visions LLC | Cloud-Based Intelligence{Colors.RESET}
+    {Colors.YELLOW}Who Visions LLC | Muse Native (Local Ollama Free Lane){Colors.RESET}
     """)
 
 
@@ -96,10 +99,10 @@ def print_help() -> None:
 ╔══════════════════════════════════════════════════════════════╗
 ║  KAEDRA ORCHESTRATOR - COMMAND REFERENCE v4.1               ║
 ╠══════════════════════════════════════════════════════════════╣
-║  MODEL SWITCHING:                                            ║
-║    /flash     → Switch to Gemini 2.5 Flash (fastest)         ║
-║    /pro       → Switch to Gemini 2.5 Pro (balanced)          ║
-║    /ultra     → Switch to Gemini 3 Pro Preview (strongest)   ║
+║  MODEL SWITCHING (routing labels — one native engine):     ║
+║    /flash     → Flash routing (fastest)                      ║
+║    /pro       → Pro routing (balanced)                       ║
+║    /ultra     → Ultra routing (deepest)                      ║
 ║    /models    → Show available models                        ║
 ║                                                              ║
 ║  ORCHESTRATION:                                              ║
@@ -119,17 +122,16 @@ def print_help() -> None:
 ║    /help      → Show this help                               ║
 ║    /exit      → Disconnect                                   ║
 ║                                                              ║
-║  COST GUIDE (per ~2000 token query):                         ║
-║    Flash: ~$0.008  │  Pro: ~$0.031  │  Ultra: ~$0.038        ║
+║  COST: local Ollama free lane — $0 per query.                ║
 ╚══════════════════════════════════════════════════════════════╝
     """)
 
 def build_instruction(user_input: str, current_model: str) -> str:
     """
     Wraps the raw user input with KAEDRA's rulebook and model context.
-    The reasoning engine can branch internally on [MODEL_MODE] if you set it up.
+    The native engine sees [MODEL_MODE] as a routing label in the prompt.
     """
-    model_label = MODELS.get(current_model, "gemini-2.5-pro")
+    model_label = MODELS.get(current_model, MODEL_NAME)
     return f"""{KAEDRA_PROFILE}
 
 [MODEL_MODE] {model_label}
@@ -149,8 +151,8 @@ def handle_system_command(cmd: str, orchestrator: KaedraOrchestrator) -> None:
         status = orchestrator.get_system_status()
         print("\n[ORCHESTRATOR]")
         print(f"  Status: {status['orchestrator']['status']}")
-        is_conn = status['orchestrator']['vertex_ai_connected']
-        print(f"  Vertex AI: {'Connected' if is_conn else 'Disconnected'}")
+        is_conn = status['orchestrator']['muse_native_connected']
+        print(f"  Muse Native: {'Connected' if is_conn else 'Disconnected'}")
         print(f"  Model: {status['orchestrator']['model']}")
         print("\n[AGENTS]")
         for agent_name, details in status['system_health']['agent_details'].items():
@@ -248,21 +250,16 @@ def handle_communication_command(cmd: str, orchestrator: KaedraOrchestrator) -> 
             print("  No agents found")
 
 
-def process_cloud_query(user_input: str, current_model: str, agent: Any) -> None:
-    """Send user input to cloud reasoning engine."""
+def process_cloud_query(user_input: str, current_model: str, agent: PromptService) -> None:
+    """Send user input to the Muse Native engine (PromptService.generate)."""
     print(f"[KAEDRA] Processing with {MODELS[current_model]}...")
     full_instruction = build_instruction(user_input, current_model)
 
-    # pylint: disable=no-member
-    response = agent.query(user_instruction=full_instruction)
-
-    if isinstance(response, dict):
-        message = response.get("message", str(response))
-        print(f"\n{message}")
-        if "RENDER" in message.upper():
-            print("\n[SYSTEM] ⚙️  Initiating Render Protocol...")
-    else:
-        print(f"\n{response}")
+    result = agent.generate(full_instruction, model_key=current_model)
+    message = result.text or ""
+    print(f"\n{message}")
+    if "RENDER" in message.upper():
+        print("\n[SYSTEM] ⚙️  Initiating Render Protocol...")
 
 
 def handle_model_switch(cmd: str) -> str:
@@ -270,15 +267,15 @@ def handle_model_switch(cmd: str) -> str:
     if cmd == "/flash":
         model = "flash"
         print(f"[SYSTEM] ⚡ Model switched to: {MODELS[model]}")
-        print("         Cost: ~$0.008 per query (cheapest)")
+        print("         Cost: $0 (local free lane)")
     elif cmd == "/pro":
         model = "pro"
         print(f"[SYSTEM] 🎯 Model switched to: {MODELS[model]}")
-        print("         Cost: ~$0.031 per query (balanced)")
+        print("         Cost: $0 (local free lane)")
     elif cmd == "/ultra":
         model = "ultra"
         print(f"[SYSTEM] 🔥 Model switched to: {MODELS[model]}")
-        print("         Cost: ~$0.038 per query (most powerful)")
+        print("         Cost: $0 (local free lane)")
     else:
         model = ""
     return model
@@ -288,16 +285,13 @@ def main():
     """Main CLI execution loop."""
     print_banner()
 
-    # Initialize connection
-    vertexai.init(location="us-central1")
-
     # Current model tracking (local state only, for now)
-    current_model = "flash"  # Default: fastest and cheapest
+    current_model = "flash"  # Default: fastest routing label
 
-    # Initialize orchestrator
+    # Initialize orchestrator + Muse Native prompt service (no cloud init).
     try:
         orchestrator = KaedraOrchestrator(model=current_model)
-        agent = reasoning_engines.ReasoningEngine(AGENT_RESOURCE_NAME)
+        agent = PromptService(model_key=current_model)
         print("[✓] LINK ESTABLISHED. KAEDRA ORCHESTRATOR ONLINE.")
         print(f"[✓] Current Model: {MODELS[current_model]}")
         print("[✓] Listening to: BLADE (Razor 15) + Who_Art (ProArt 13')")
@@ -343,8 +337,8 @@ def main():
                 print("\n[KAEDRA] Interrupt detected. Severing link.")
                 break
 
-    except vertexai.errors.VertexAIError as v_err:
-        print(f"\n[!] VERTEX AI ERROR: {v_err}")
+    except MuseNativeUnavailable as v_err:
+        print(f"\n[!] MUSE NATIVE ERROR: {v_err}")
     except RuntimeError as r_err:
         print(f"\n[!] RUNTIME ERROR: {r_err}")
 

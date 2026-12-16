@@ -7,8 +7,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from typing import List, Optional
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 from kaedra.core.config import PROJECT_ID
 from kaedra.story.config import PRO_MODEL, FLASH_MODEL
 
@@ -71,7 +70,7 @@ class TranscriptChunker:
 class WorldExtractor:
     """Wraps LLM calls to extract structured facts with citations."""
 
-    def __init__(self, client: genai.Client):
+    def __init__(self, client: MuseNativeClient):
         self.client = client
 
     def extract_claims(self, chunks: List[TranscriptChunk]) -> dict:
@@ -102,7 +101,7 @@ class WorldExtractor:
 
         try:
             # Check total length to avoid context overflow (defensive)
-            # Gemini 1.5 Pro has 1-2M window, so this is rarely an issue for transcripts.
+            # The native engine has a smaller window than the old 1-2M one, so very long transcripts may need chunking.
             resp = self.client.models.generate_content(
                 model=PRO_MODEL,
                 contents=prompt + "\n\nTRANSCRIPT DATA:\n" + context_str,
@@ -177,7 +176,7 @@ class WorldForge:
     """Pipeline Orchestrator."""
 
     def __init__(self):
-        self.client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+        self.client = get_muse_client()
         self.chunker = TranscriptChunker()
         self.extractor = WorldExtractor(self.client)
 

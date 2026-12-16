@@ -14,17 +14,11 @@ from rich.prompt import Prompt, Confirm
 from kaedra.story.tools.notion import get_entity, update_page_content, search_universe, list_universe_pages, NotionService
 
 # Config & Types
-try:
-    from google import genai
-    from google.genai import types
-    from kaedra.core.config import PROJECT_ID
-    # Fallback constants if config file missing
-    FLASH_MODEL = "gemini-2.0-flash-exp"
-    PRO_MODEL = "gemini-2.0-pro-exp"
-except ImportError:
-    genai = None
-    types = None
-    PROJECT_ID = None
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
+from kaedra.core.config import PROJECT_ID
+# Legacy model ids below are aliases resolved to the native engine by map_model.
+FLASH_MODEL = "gemini-2.0-flash-exp"
+PRO_MODEL = "gemini-2.0-pro-exp"
 
 @dataclass
 class TierSpec:
@@ -44,16 +38,12 @@ class LoreEditor:
             "ultra":   TierSpec("ultra",   PRO_MODEL,   "high",    "Maximum Intelligence (Pro)"),
         }
 
-        # Initialize Vertex Client for Drafting
-        if genai:
-            try:
-                self.client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
-            except Exception as e:
-                self.console.print(f"[red]Warning: Client init failed: {e}[/]")
-                self.client = None
-        else:
+        # Muse Native client for drafting (local, no credentials).
+        try:
+            self.client = get_muse_client()
+        except Exception as e:
+            self.console.print(f"[red]Warning: Client init failed: {e}[/]")
             self.client = None
-            self.console.print("[red]Warning: gemini/vertex not loaded. Drafting will be simulated.[/]")
 
     def run(self, entity_name: str = None):
         """Main Interactive Loop."""

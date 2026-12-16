@@ -1,7 +1,10 @@
+# Migrated to Muse Native — legacy, not on any import path.
 #!/usr/bin/env python
 """
-KAEDRA SILENT CALL MODE v8
-Hybrid: Whisper for YOUR mic (accurate) + Gemini for CALLER (fast).
+KAEDRA SILENT CALL MODE v8 (Muse Native)
+Hybrid: Whisper for YOUR mic (accurate) + Muse Native for CALLER.
+Audio input has no native equivalent, so caller audio also goes
+through Whisper — the native text engine cannot take audio parts.
 """
 import asyncio
 import numpy as np
@@ -15,8 +18,7 @@ import io
 import wave
 import os
 
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from dotenv import load_dotenv
 from faster_whisper import WhisperModel
 
@@ -37,7 +39,7 @@ class HybridCallMode:
     def __init__(self):
         self.running = False
         self.transcript_lines = []
-        self.gemini_client = None
+        self.native_client = None
         self.whisper_model = None
         self.audio_queue = Queue()
         
@@ -47,14 +49,12 @@ class HybridCallMode:
         self.whisper_model = WhisperModel("distil-large-v3", device="cpu", compute_type="int8")
         console.print("[green]✓ Whisper Ready[/green]")
         
-        # Gemini for CALLER (cleaner audio)
-        console.print("[dim]Connecting to Gemini for caller...[/dim]")
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if api_key:
-            self.gemini_client = genai.Client(api_key=api_key)
-            console.print("[green]✓ Gemini Ready[/green]")
-        else:
-            console.print("[yellow]No Gemini API key - using Whisper for both[/yellow]")
+        # Muse Native for CALLER text work; audio transcription itself
+        # has no native equivalent (the native engine takes text only),
+        # so caller audio is transcribed by Whisper as well.
+        console.print("[dim]Connecting to Muse Native for caller...[/dim]")
+        self.native_client = get_muse_client()
+        console.print("[green]✓ Muse Native Ready (audio via Whisper)[/green]")
     
     def audio_callback_mic(self, indata, frames, time_info, status):
         self.audio_queue.put(("YOU", indata.copy()))
@@ -87,30 +87,15 @@ class HybridCallMode:
         text = " ".join([s.text.strip() for s in segments]).strip()
         return text if len(text) > 2 else ""
     
-    def transcribe_gemini(self, audio: np.ndarray) -> str:
-        """Use Gemini for caller (cleaner browser audio)."""
-        if np.abs(audio).max() < 0.005:
-            return ""
-        
-        if not self.gemini_client:
-            return self.transcribe_whisper(audio)
-        
-        try:
-            wav_bytes = self.audio_to_wav_bytes(audio.flatten())
-            response = self.gemini_client.models.generate_content(
-                model="gemini-3-flash-preview",
-                contents=[
-                    "Transcribe ONLY the exact spoken words. Output nothing if unclear.",
-                    types.Part.from_bytes(data=wav_bytes, mime_type="audio/wav")
-                ]
-            )
-            text = response.text.strip() if response.text else ""
-            skip = ["[silence]", "(silence)", "[no speech]", "[music]", "(no speech)"]
-            if text.lower() in skip or len(text) < 3:
-                return ""
-            return text
-        except:
-            return ""
+    def transcribe_native(self, audio: np.ndarray) -> str:
+        """Transcribe caller audio.
+
+        The Muse Native engine takes text only — audio parts have no
+        native equivalent — so caller audio goes through Whisper, same
+        as the local mic. (Kept as a separate method so the CALLER path
+        stays distinct from transcribe_whisper.)
+        """
+        return self.transcribe_whisper(audio)
     
     def transcribe_worker(self):
         eastern = pytz.timezone('US/Eastern')
@@ -139,8 +124,8 @@ class HybridCallMode:
                     if sum(len(c) for c in browser_buffer) >= target_samples:
                         audio = np.concatenate(browser_buffer).flatten()
                         browser_buffer = []
-                        # Use GEMINI for caller (faster, cleaner audio)
-                        text = self.transcribe_gemini(audio)
+                        # Caller audio: Whisper (no native audio input)
+                        text = self.transcribe_native(audio)
                         if text:
                             timestamp = datetime.now(eastern).strftime("%H:%M:%S")
                             console.print(f"[dim]{timestamp}[/dim] [yellow]CALLER:[/yellow] {text}")
@@ -153,7 +138,7 @@ class HybridCallMode:
         self.running = True
         
         console.print("\n[bold green]══ HYBRID CALL v8 ══[/bold green]")
-        console.print("[dim]YOU: Whisper (accurate) | CALLER: Gemini (fast)[/dim]")
+        console.print("[dim]YOU: Whisper (accurate) | CALLER: Whisper (no native audio input)[/dim]")
         console.print("[dim]Ctrl+C to stop[/dim]\n")
         
         transcribe_thread = threading.Thread(target=self.transcribe_worker, daemon=True)

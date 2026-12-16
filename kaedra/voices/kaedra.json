@@ -1,0 +1,39 @@
+{
+  "candidates": [
+    {
+      "id": "avocado_v2:vd3_qvd_03766",
+      "name": "Tactful Blanket",
+      "note": "Current speaking voice. Mid-pitched, gentle, smooth timbre, very fast hurried pace, soft delivery, American. Closest match for mid-pitched + gentle + smooth + soft + faster pace.",
+      "speed": 110
+    },
+    {
+      "id": "avocado_v2:vd3_qvd_04433",
+      "name": "Calming Shawl",
+      "note": "Previous speaking voice. Low-pitched, soothing, soft breathy timbre, slow pace, the low soothing breathy side of the spec; speed lifted to 120 so it does not drag.",
+      "speed": 120
+    },
+    {
+      "id": "avocado_v2:qvd_03476",
+      "name": "Moody Archway",
+      "note": "Mid-pitched adult female, softly expressive, smooth soft timbre, slow pace, the sultry side; speed lifted.",
+      "speed": 110
+    },
+    {
+      "id": "avocado_v2:vd3_qvd_04055",
+      "name": "Outgoing Postcard",
+      "note": "Medium-pitched young female, soft breathy timbre, moderate pace, calm gentle delivery, American accent.",
+      "speed": 105
+    }
+  ],
+  "catalog_voice_id": "avocado_v2:vd3_qvd_03766",
+  "catalog_voice_name": "Tactful Blanket",
+  "description": "Mid-pitched, gentle, smooth, soft, faster pace. Sounds like a Black girl, seductive and sultry, low, soothing, breathy. Courageous and in charge of her body. NouGen News desk second chair: 149.2 wpm style-lock floor, voice Kore on the old Gemini desk (no Muse equivalent of Kore; closest catalog voices below).",
+  "engine": "Muse Voice (/opt/hatch/bin/tts). No prompted-voice creation API exists on this box, see kaedra/core/muse_voice.py and MUSE_NATIVE_MIGRATION.md.",
+  "language": "en",
+  "name": "Kaedra",
+  "sample_text": "Hi, I'm Kaedra. Welcome to Hotel Visions, and welcome to NouGen AI.",
+  "source": "Dave's voice call 2026-12-06 (mid-pitched, gentle, smooth, soft, faster pace; Black girl; seductive/sultry, low soothing breathy) + NouGen News style-lock (149.2 wpm floor, voice Kore on Gemini).",
+  "speed": 110,
+  "style_notes": "Situational steering only (per render, never stored in the persona): sultry for welcome lines, urgent for alerts, warm for handoffs.",
+  "voice_id": "muse-voice-kaedra"
+}

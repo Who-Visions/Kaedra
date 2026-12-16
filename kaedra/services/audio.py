@@ -1,7 +1,12 @@
 """
-Audio Service v2.0
-Handles Text-to-Speech (Gemini 2.5 TTS) and Speech-to-Text (Faster Whisper / Gemini).
-Updated to Gemini 2.5 TTS API per official documentation.
+Audio Service v2.0 — Muse Native edition.
+Speech-to-Text: Faster Whisper (local) only.
+Text-to-Speech: NO native equivalent — the old Gemini 2.5 TTS path is
+removed. text_to_speech()/text_to_speech_multi() return None and say so
+plainly instead of returning fake audio. The voice registry is kept as
+labels only. Cloud STT via a multimodal model is also gone: the native
+text engine cannot hear audio, so speech_to_text(local=False) returns an
+error string and callers should use local Whisper.
 """
 import wave
 import logging
@@ -9,12 +14,7 @@ from pathlib import Path
 from typing import Optional, Union, BinaryIO, List, Dict
 
 # Config
-try:
-    from google import genai
-    from google.genai import types
-except ImportError:
-    genai = None
-    types = None
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 
 # Local STT
 try:
@@ -25,7 +25,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# VOICE REGISTRY (All 30 Gemini TTS Voices)
+# VOICE REGISTRY (voice names kept as labels only — no native TTS engine)
 # ══════════════════════════════════════════════════════════════════════════════
 
 VOICES = {
@@ -62,7 +62,7 @@ VOICES = {
     "Sulafat": "Warm",
 }
 
-# Default TTS Model
+# Default TTS Model ids (labels only — no native TTS engine exists).
 TTS_MODEL_FLASH = "gemini-2.5-flash-preview-tts"
 TTS_MODEL_PRO = "gemini-2.5-pro-preview-tts"
 
@@ -78,7 +78,7 @@ def save_wave_file(filename: str, pcm_data: bytes, channels: int = 1, rate: int 
 
 class AudioService:
     def __init__(self):
-        # 1. Initialize Gemini Client (TTS & Cloud STT) - Lazy
+        # 1. Muse Native client (text only — no TTS/STT surface) - Lazy
         self._client = None
 
         # 2. Whisper (Local STT) - Lazy
@@ -87,11 +87,11 @@ class AudioService:
     @property
     def client(self):
         if not self._client:
-            from kaedra.core.config import get_gemini_client
+            from kaedra.core.muse_native import get_muse_client
             try:
-                self._client = get_gemini_client()
+                self._client = get_muse_client()
             except Exception as e:
-                print(f"[!] AudioService GenAI Init Failed: {e}")
+                print(f"[!] AudioService Muse Native Init Failed: {e}")
                 self._client = None
         return self._client
 
@@ -124,7 +124,7 @@ class AudioService:
         pro: bool = False
     ) -> Optional[str]:
         """
-        Generate single-speaker speech from text using Gemini 2.5 TTS.
+        Generate single-speaker speech from text. Unavailable natively — returns None.
 
         Args:
             text: The text to speak. Can include style prompts like "Say cheerfully: ..."
@@ -135,43 +135,12 @@ class AudioService:
         Returns:
             Path to saved audio file, or None on failure.
         """
-        if not self.client:
-            print("[ERROR] TTS Unavailable: Gemini Client not initialized.")
-            return None
-
-        model = TTS_MODEL_PRO if pro else TTS_MODEL_FLASH
-
-        print(f"[TTS] Generating ({len(text)} chars | Voice: {voice} | Model: {model.split('-')[-1]})...")
-        try:
-            response = self.client.models.generate_content(
-                model=model,
-                contents=text,
-                config=types.GenerateContentConfig(
-                    response_modalities=["AUDIO"],
-                    speech_config=types.SpeechConfig(
-                        voice_config=types.VoiceConfig(
-                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                                voice_name=voice
-                            )
-                        )
-                    )
-                )
-            )
-
-            # Extract audio data
-            audio_data = response.candidates[0].content.parts[0].inline_data.data
-
-            # Save as wave file
-            path = Path(output_path)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            save_wave_file(str(path), audio_data)
-
-            print(f"[TTS] Saved: {path}")
-            return str(path)
-
-        except Exception as e:
-            print(f"[ERROR] TTS Error: {e}")
-            return None
+        # No native TTS: the Muse Native engine is text-only. Do not call
+        # generate_content with an AUDIO modality and pretend the text
+        # response is speech.
+        print("[ERROR] TTS unavailable natively: Muse Native has no "
+              "text-to-speech engine (old Gemini 2.5 TTS path removed).")
+        return None
 
     def text_to_speech_multi(
         self,
@@ -181,7 +150,7 @@ class AudioService:
         pro: bool = False
     ) -> Optional[str]:
         """
-        Generate multi-speaker audio (up to 2 speakers) using Gemini 2.5 TTS.
+        Generate multi-speaker audio (up to 2 speakers). Unavailable natively — returns None.
 
         Args:
             text: Transcript with speaker names, e.g.:
@@ -195,65 +164,17 @@ class AudioService:
         Returns:
             Path to saved audio file, or None on failure.
         """
-        if not self.client:
-            print("[ERROR] TTS Unavailable: Gemini Client not initialized.")
-            return None
-
-        if len(speakers) > 2:
-            print("[WARN] Gemini TTS supports max 2 speakers. Using first 2.")
-            speakers = speakers[:2]
-
-        model = TTS_MODEL_PRO if pro else TTS_MODEL_FLASH
-
-        # Build speaker configs
-        speaker_configs = []
-        for s in speakers:
-            speaker_configs.append(
-                types.SpeakerVoiceConfig(
-                    speaker=s["name"],
-                    voice_config=types.VoiceConfig(
-                        prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                            voice_name=s.get("voice", "Kore")
-                        )
-                    )
-                )
-            )
-
-        print(f"[TTS] Generating Multi-Speaker ({len(speakers)} speakers)...")
-        try:
-            response = self.client.models.generate_content(
-                model=model,
-                contents=text,
-                config=types.GenerateContentConfig(
-                    response_modalities=["AUDIO"],
-                    speech_config=types.SpeechConfig(
-                        multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
-                            speaker_voice_configs=speaker_configs
-                        )
-                    )
-                )
-            )
-
-            # Extract audio data
-            audio_data = response.candidates[0].content.parts[0].inline_data.data
-
-            # Save as wave file
-            path = Path(output_path)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            save_wave_file(str(path), audio_data)
-
-            print(f"[TTS] Multi-Speaker Saved: {path}")
-            return str(path)
-
-        except Exception as e:
-            print(f"[ERROR] Multi-TTS Error: {e}")
-            return None
+        # No native TTS (see text_to_speech).
+        print("[ERROR] Multi-speaker TTS unavailable natively: Muse Native "
+              "has no text-to-speech engine.")
+        return None
 
     def speech_to_text(self, audio_source: Union[str, BinaryIO], local: bool = True) -> str:
         """
         Transcribe audio.
         local=True: Uses Faster Whisper (Free, Local, Fast)
-        local=False: Uses Gemini 3 Multimodal (High Accuracy, Context aware)
+        local=False: Unavailable natively — the native text engine cannot
+        hear audio, so there is no cloud STT any more.
         """
         if local:
             model = self._get_whisper()
@@ -264,46 +185,11 @@ class AudioService:
             text = " ".join([segment.text for segment in segments])
             return text.strip()
         else:
-            # Cloud STT via Gemini Multimodal
-            if not self.client:
-                return "[Error: Cloud STT unavailable - no Gemini client]"
-
-            try:
-                # Read audio file
-                if isinstance(audio_source, str):
-                    audio_path = Path(audio_source)
-                    if not audio_path.exists():
-                        return f"[Error: File not found: {audio_source}]"
-                    audio_bytes = audio_path.read_bytes()
-                    # Detect mime type
-                    ext = audio_path.suffix.lower()
-                    mime_map = {
-                        ".wav": "audio/wav",
-                        ".mp3": "audio/mp3",
-                        ".aiff": "audio/aiff",
-                        ".aac": "audio/aac",
-                        ".ogg": "audio/ogg",
-                        ".flac": "audio/flac",
-                    }
-                    mime_type = mime_map.get(ext, "audio/wav")
-                else:
-                    audio_bytes = audio_source.read()
-                    mime_type = "audio/wav"
-
-                print(f"[STT] Transcribing via Gemini ({len(audio_bytes)} bytes)...")
-
-                response = self.client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=[
-                        "Generate a precise transcript of the speech in this audio.",
-                        types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
-                    ]
-                )
-
-                return response.text.strip() if response.text else "[No transcript generated]"
-
-            except Exception as e:
-                return f"[Error: Cloud STT failed: {e}]"
+            # Cloud STT is gone: the native text engine cannot hear audio,
+            # and sending audio bytes to it would only produce a hallucinated
+            # transcript. Use local Whisper (local=True) instead.
+            return ("[Error: Cloud STT unavailable natively — the Muse Native "
+                    "text engine cannot transcribe audio; use local Whisper]")
 
     def list_voices(self) -> Dict[str, str]:
         """Return all available TTS voices with their style descriptors."""

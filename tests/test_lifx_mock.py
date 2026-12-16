@@ -5,10 +5,8 @@ from unittest.mock import MagicMock, patch
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-# Mock modules before import
-sys.modules['google'] = MagicMock()
-sys.modules['google.genai'] = MagicMock()
-sys.modules['google.genai.types'] = MagicMock()
+# Mock modules before import (Google mocks removed in the Muse Native
+# migration — universe_text no longer imports google/genai.)
 sys.modules['kaedra.services.lifx'] = MagicMock()
 sys.modules['kaedra.services.notion'] = MagicMock()
 sys.modules['kaedra.core.config'] = MagicMock()

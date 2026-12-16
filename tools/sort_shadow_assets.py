@@ -1,6 +1,11 @@
 """
-Sort Shadow Dweller Assets using Gemini Vision (Flash).
-Classifies images into concept folders based on visual content.
+Sort Shadow Dweller Assets — IMAGE CLASSIFICATION UNAVAILABLE NATIVELY.
+
+Was: vision classification via Gemini Vision (Flash). The Muse Native
+engine is text-only and cannot see images, so classification has no
+native equivalent. get_classification() raises MuseNativeUnavailable
+and main() exits without moving any files — nothing is sorted on a
+guess, and no file is ever misfiled by a blind model.
 """
 import os
 import shutil
@@ -8,15 +13,14 @@ import time
 from datetime import datetime
 from pathlib import Path
 from rich.console import Console
-from google import genai
-from google.genai import types
+from kaedra.core.muse_native import Client, get_muse_client, types, map_model, MuseNativeUnavailable
 from dotenv import load_dotenv
 
 # Config
 load_dotenv()
 IMAGE_DIR = Path(r"C:\Users\super\Watchtower\Shadow Dweller\Shadow Dweller")
 BATCH_LIMIT = 50  # Safety limit for first run
-MODEL_ID = "gemini-3-flash-preview"
+MODEL_ID = "muse-native"  # Label only — vision classification is unavailable natively.
 
 console = Console()
 
@@ -32,48 +36,27 @@ CATEGORIES = [
 ]
 
 def get_classification(client, image_path):
-    """Ask Gemini to classify the image (with retry)."""
-    backoff = 10
-    for attempt in range(5):
-        try:
-            with open(image_path, "rb") as f:
-                image_bytes = f.read()
-            
-            prompt = f"""
-            Analyze this image and classify it into EXACTLY ONE of these categories:
-            {', '.join(CATEGORIES)}
-            
-            Return ONLY the category name. Nothing else.
-            """
-            
-            response = client.models.generate_content(
-                model=MODEL_ID,
-                contents=[prompt, types.Part.from_bytes(data=image_bytes, mime_type="image/png")]
-            )
-            return response.text.strip()
-            
-        except Exception as e:
-            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                console.print(f"[yellow]Rate limit hit. Sleeping {backoff}s...[/]")
-                time.sleep(backoff)
-                backoff *= 2
-            else:
-                console.print(f"[red]Error classifying {image_path.name}: {e}[/]")
-                return None
-    return None
+    """Classify an image — UNAVAILABLE natively.
+
+    Vision classification has no Muse Native equivalent: the native
+    engine is text-only and cannot see image bytes. Raises instead of
+    returning a blind guess.
+    """
+    raise MuseNativeUnavailable(
+        "Image classification has no Muse Native equivalent: the native "
+        "engine is text-only and cannot see images. No files were moved."
+    )
 
 def main():
     if not IMAGE_DIR.exists():
         console.print(f"[red]Directory not found: {IMAGE_DIR}[/]")
         return
 
-    # Initialize Client
-    try:
-        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-        console.print("[green]Gemini Client Initialized[/]")
-    except Exception as e:
-        console.print(f"[red]Failed to init client: {e}[/]")
-        return
+    # Vision classification is unavailable natively (see module docstring):
+    # exit before scanning or moving anything.
+    console.print("[red]Image classification has no Muse Native equivalent — no files will be moved.[/]")
+    console.print("[dim]The native engine is text-only and cannot see images.[/]")
+    return
 
     # Create Category Folders
     for cat in CATEGORIES:

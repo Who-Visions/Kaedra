@@ -65,7 +65,7 @@ if not exist "run.py" (
 
 REM Check for required packages
 echo [*] Checking dependencies...
-%PYTHON_CMD% -c "import vertexai" >nul 2>&1
+%PYTHON_CMD% -c "import kaedra.core.muse_native" >nul 2>&1
 if errorlevel 1 (
     echo.
     echo [!] Missing required packages detected!

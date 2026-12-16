@@ -1,6 +1,14 @@
 """
-KAEDRA v0.0.6 - Video Generation Service
-Handles video generation with Google Veo models via Gemini API.
+KAEDRA v0.0.6 - Video Generation Service — Muse Native edition.
+
+Image and video generation have NO Muse Native equivalent on this box:
+the old Veo / Gemini image paths are removed. This module stays
+importable with its public surface intact (VisualService, VisualResult,
+generate_image / generate_video / generate_video_with_image /
+extend_video / set_model), but every generation call raises
+MuseNativeUnavailable with a clear message instead of faking media or
+calling a Google endpoint. Callers at the API boundary (kaedra/api/main)
+turn that into a clear "not available natively" response.
 """
 
 import os
@@ -9,12 +17,7 @@ from typing import Optional, List, Dict, Any, Union
 from pathlib import Path
 from dataclasses import dataclass
 
-try:
-    from google import genai
-    from google.genai import types
-except ImportError:
-    genai = None
-    types = None
+from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 
 from kaedra.core.config import VIDEO_DIR, VEO_MODELS, DEFAULT_VEO_MODEL, PROJECT_ID
 
@@ -32,18 +35,11 @@ class VisualResult:
 
 class VisualService:
     """
-    Manages visual generation via Google Veo / Gemini models.
+    Visual generation service — unavailable natively.
 
-    Features:
-    - Multiple Veo model support (3.1, 3.0, 2.0)
-    - Image generation (Gemini 3)
-    - Text-to-video generation
-    - Image-to-video generation
-    - Reference image support (asset mode)
-    - Video interpolation (first + last frame)
-    - Video extension (extend existing video)
-    - Async operation polling
-    - Automatic file management
+    Kept as a shell so imports and model selection keep working; all
+    generation methods raise MuseNativeUnavailable. The Veo model keys
+    in VEO_MODELS are labels only now, not runnable models.
     """
 
     def __init__(self,
@@ -53,46 +49,22 @@ class VisualService:
         Initialize the visual service.
 
         Args:
-            api_key: Google AI API key (defaults to env var)
-            model_key: Veo model key from VEO_MODELS dict
+            api_key: Ignored — no Google API key is used any more.
+            model_key: Veo model key from VEO_MODELS dict (label only;
+                generation is unavailable natively).
         """
-        if genai is None:
-            raise ImportError(
-                "google-genai package not installed. "
-                "Install with: pip install google-genai"
-            )
-
         self.model = VEO_MODELS.get(model_key, VEO_MODELS[DEFAULT_VEO_MODEL])
         self.model_key = model_key
 
         self._client = None
-        self._api_key = api_key
+        self._api_key = None
         # Lazy init to allow pickling
 
     @property
     def client(self):
-        """Lazy-loaded GenAI Client."""
+        """Lazy-loaded Muse Native client (has no image/video surface)."""
         if self._client is None:
-            if genai is None:
-                raise ImportError("google-genai package not installed.")
-
-            # 1. Prefer Vertex AI (ADC)
-            if PROJECT_ID and not self._api_key:
-                from kaedra.core.config import get_gemini_client
-                self._client = get_gemini_client()
-
-            # 2. Fallback to API Keys
-            elif self._api_key:
-                self._client = genai.Client(api_key=self._api_key)
-
-            else:
-                # Try env vars late
-                key = os.getenv("GOOGLE_AI_API_KEY") or os.getenv("GEMINI_API_KEY")
-                if key:
-                    self._client = genai.Client(api_key=key)
-                else:
-                    raise ValueError("Authentication failed: No Project ID or API Key.")
-
+            self._client = get_muse_client()
         return self._client
 
     @client.setter
@@ -111,23 +83,16 @@ class VisualService:
 
     def generate_image(self, prompt: str) -> Any:
         """
-        Generate an image using Gemini 3 Pro Image Preview.
+        Generate an image — unavailable natively.
 
-        Args:
-            prompt: Text description of the image
-
-        Returns:
-            Generated image object
+        Raises MuseNativeUnavailable: image generation (old Gemini 3
+        Pro Image / Imagen path) has no Muse Native equivalent.
         """
-        try:
-            result = self.client.models.generate_content(
-                model="gemini-3-pro-image-preview",
-                contents=prompt,
-                config={"response_modalities": ['IMAGE']}
-            )
-            return result.parts[0].as_image()
-        except Exception as e:
-            raise RuntimeError(f"Failed to generate image: {e}")
+        raise MuseNativeUnavailable(
+            "Image generation has no Muse Native equivalent on this box: "
+            "the old image-generation path is removed and nothing is faked "
+            "in its place."
+        )
 
     def generate_video(self,
                       prompt: str,
@@ -144,149 +109,16 @@ class VisualService:
                       poll_interval: int = 10,
                       output_filename: Optional[str] = None) -> VisualResult:
         """
-        Generate a video using Veo.
+        Generate a video — unavailable natively.
 
-        Args:
-            prompt: Text description of the video (max 1024 tokens)
-            image: Optional starting image (generated separately)
-            reference_images: Optional list of reference images
-                            Format: [{"image": image_obj, "reference_type": "asset"}, ...]
-            first_frame: Optional first frame image (alias for image, for interpolation clarity)
-            last_frame: Optional last frame image (for interpolation)
-            input_video: Optional input video object or path (for extension)
-            resolution: Output resolution ("720p", "1080p")
-            aspect_ratio: Aspect ratio ("16:9", "9:16")
-            negative_prompt: Elements to exclude from video
-            person_generation: Person generation policy ("allow_adult", "dont_allow")
-            number_of_videos: Number of videos to generate (default 1)
-            poll_interval: Seconds between status checks (default 10)
-            output_filename: Optional custom filename (auto-generated if None)
-
-        Returns:
-            VisualResult with file path and metadata
+        Raises MuseNativeUnavailable: video generation (old Veo path)
+        has no Muse Native equivalent. All modes (text-to-video,
+        image-to-video, interpolation, extension) raise the same error.
         """
-        start_time = time.time()
-
-        # Build config
-        config_params = {
-            "number_of_videos": number_of_videos,
-            "resolution": resolution,
-            "aspect_ratio": aspect_ratio
-        }
-
-        if negative_prompt:
-            config_params["negative_prompt"] = negative_prompt
-
-        if person_generation:
-            config_params["person_generation"] = person_generation
-
-        # Add reference images if provided
-        if reference_images:
-            if types:
-                ref_images = [
-                    types.VideoGenerationReferenceImage(
-                        image=ref["image"],
-                        reference_type=ref.get("reference_type", "asset")
-                    )
-                    for ref in reference_images
-                ]
-                config_params["reference_images"] = ref_images
-            else:
-                config_params["reference_images"] = reference_images
-
-        # Handle interpolation frames
-        # 'image' and 'first_frame' are synonymous for the starting frame
-        start_image = image or first_frame
-
-        if last_frame:
-            config_params["last_frame"] = last_frame
-
-        # Build config object if types module available
-        if types:
-            config = types.GenerateVideosConfig(**config_params)
-        else:
-            config = config_params
-
-        # Start generation
-        try:
-            if input_video:
-                # Video extension mode
-                operation = self.client.models.generate_videos(
-                    model=self.model,
-                    video=input_video,
-                    prompt=prompt,
-                    config=config
-                )
-            elif last_frame and start_image:
-                # Interpolation mode
-                operation = self.client.models.generate_videos(
-                    model=self.model,
-                    prompt=prompt,
-                    image=start_image,
-                    config=config
-                )
-            elif start_image:
-                # Image-to-video mode
-                operation = self.client.models.generate_videos(
-                    model=self.model,
-                    prompt=prompt,
-                    image=start_image,
-                    config=config
-                )
-            else:
-                # Text-to-video mode
-                operation = self.client.models.generate_videos(
-                    model=self.model,
-                    prompt=prompt,
-                    config=config
-                )
-        except Exception as e:
-            raise RuntimeError(f"Failed to start video generation: {e}")
-
-        # Poll for completion
-        operation_id = getattr(operation, 'name', None)
-
-        while not operation.done:
-            time.sleep(poll_interval)
-            try:
-                operation = self.client.operations.get(operation)
-            except Exception as e:
-                raise RuntimeError(f"Failed to check operation status: {e}")
-
-        # Download video
-        try:
-            if not operation.result or not operation.result.generated_videos:
-                raise RuntimeError("Operation completed but no videos returned.")
-
-            video = operation.result.generated_videos[0]
-            self.client.files.download(file=video.video)
-
-            # Generate filename if not provided
-            if not output_filename:
-                timestamp = int(time.time())
-                output_filename = f"veo_{self.model_key}_{timestamp}.mp4"
-
-            output_path = VIDEO_DIR / output_filename
-
-            # Save video
-            video.video.save(str(output_path))
-
-            duration = time.time() - start_time
-
-            return VisualResult(
-                file_path=output_path,
-                model=self.model,
-                duration_seconds=duration,
-                prompt=prompt,
-                operation_id=operation_id,
-                metadata={
-                    "resolution": resolution,
-                    "aspect_ratio": aspect_ratio,
-                    "number_of_videos": number_of_videos
-                }
-            )
-        except Exception as e:
-            raise RuntimeError(f"Failed to download/save video: {e}")
+        raise MuseNativeUnavailable(
+            "Video generation has no Muse Native equivalent on this box: "
+            "the old Veo path is removed and nothing is faked in its place."
+        )
 
     def generate_video_with_image(self,
                                   prompt: str,
@@ -294,49 +126,24 @@ class VisualService:
                                   output_filename: Optional[str] = None) -> VisualResult:
         """
         Convenience method: Generate image first, then video.
-
-        Args:
-            prompt: Video description
-            image_prompt: Optional separate image description (uses video prompt if None)
-            output_filename: Optional custom filename
-
-        Returns:
-            VideoResult
+        Unavailable natively — raises MuseNativeUnavailable.
         """
-        image_prompt = image_prompt or prompt
-        image = self.generate_image(image_prompt)
-        return self.generate_video(prompt, image=image, output_filename=output_filename)
+        raise MuseNativeUnavailable(
+            "Image + video generation has no Muse Native equivalent on this box."
+        )
 
     def extend_video(self,
                     video_path: Union[str, Path],
                     prompt: str,
                     output_filename: Optional[str] = None) -> VisualResult:
         """
-        Extend an existing video.
+        Extend an existing video — unavailable natively.
 
-        Args:
-            video_path: Path to existing video file
-            prompt: Description of the extension
-            output_filename: Optional custom filename
-
-        Returns:
-            VisualResult
+        Raises MuseNativeUnavailable (the old path uploaded the video
+        via the Google client files API, which is gone).
         """
-        # Load video file
-        video_path = Path(video_path)
-        if not video_path.exists():
-            raise FileNotFoundError(f"Video file not found: {video_path}")
-
-        # Upload video (simplified - may need adjustment based on API)
-        try:
-            video_file = self.client.files.upload(path=str(video_path))
-        except Exception as e:
-            raise RuntimeError(f"Failed to upload video: {e}")
-
-        return self.generate_video(
-            prompt=prompt,
-            input_video=video_file,
-            output_filename=output_filename
+        raise MuseNativeUnavailable(
+            "Video extension has no Muse Native equivalent on this box."
         )
 
     def set_model(self, model_key: str):

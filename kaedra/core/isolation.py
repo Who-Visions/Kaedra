@@ -3,7 +3,7 @@ Context Isolation for Multi-Tier Generation
 Ensures tool execution and speculative variants do not contaminate the main narrative trunk.
 """
 from typing import List
-from google.genai import types
+from kaedra.core.muse_native import types
 
 class ContextIsolation:
     """Manages context forking and restoration."""
