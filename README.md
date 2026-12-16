@@ -459,3 +459,17 @@ Proprietary — Who Visions LLC © 2026 (per the previous README). No `LICENSE` 
 **🌑 KAEDRA — From Story Engine to Full AI Agent Framework**
 
 *Thread-Based Engineering • A2A Protocol • Visual AI • Hardware Control*
+
+
+<!-- nougen:fleet-role:begin (generated from NouGenRelay fleet/manifest.json; edit the manifest, not this block) -->
+## Fleet role
+
+| | |
+|---|---|
+| Role | Kaedra (Python) |
+| Kind | genesis_core |
+| Status | canonical |
+| Canonical for | kaedra |
+| Visibility | public |
+
+<!-- nougen:fleet-role:end -->
