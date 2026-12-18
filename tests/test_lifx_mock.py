@@ -4,6 +4,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# universe_text lives in legacy/, not the repo root; keep its module
+# name intact so patch('universe_text....') targets still resolve.
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'legacy')))
 
 # Mock modules before import (Google mocks removed in the Muse Native
 # migration — universe_text no longer imports google/genai.)

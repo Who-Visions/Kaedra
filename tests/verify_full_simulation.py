@@ -6,6 +6,9 @@ from rich.console import Console
 
 # Add parent dir to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# universe_text lives in legacy/, not the repo root; keep its module
+# name intact so patch('universe_text....') targets still resolve.
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'legacy')))
 
 from universe_text import StoryEngine, Mode
 

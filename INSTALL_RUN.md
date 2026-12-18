@@ -135,8 +135,8 @@ file was modified.
 
 - Version drift: README says StoryEngine v7.15 / engine v8.x; `pyproject.toml`
   says 0.0.6 "Shadow Tactician AI Assistant"; API says 0.0.9.
-- License conflict: README says proprietary Who Visions LLC © 2026 and no
-  LICENSE file exists; `pyproject.toml` declares MIT. Needs Dave to resolve.
+- License conflict resolved Dec 18, 2026: LICENSE.md (Who Visions
+  Source-Available v1.1, PR #13) governs and `pyproject.toml` matches it.
 - `server.py` (root) is the old v4.2 orchestrator API and imports a
   top-level `orchestrator` module that is not in the repo; the live server
   is `kaedra/api/main.py`, not `server.py`.

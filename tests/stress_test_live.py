@@ -6,8 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-# Adjust path to import universe_text from parent
+# universe_text lives in legacy/, not the repo root.
 sys.path.append(str(Path(__file__).parent.parent))
+sys.path.append(str(Path(__file__).parent.parent / 'legacy'))
 
 from universe_text import StoryEngine, Mode
 
