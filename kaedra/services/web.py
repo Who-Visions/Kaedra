@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Web Service
+KAEDRA - Web Service
 Web fetching, scraping, and search capabilities.
 """
 
@@ -11,6 +11,8 @@ try:
 except ImportError:
     BeautifulSoup = None
 import logging
+
+from kaedra.core.version import __version__
 
 logger = logging.getLogger("kaedra.services.web")
 
@@ -38,7 +40,7 @@ class WebService:
 
     def __init__(self, timeout: int = 10, user_agent: str = None):
         self.timeout = timeout
-        self.user_agent = user_agent or "KAEDRA/0.0.6 (Who Visions LLC)"
+        self.user_agent = user_agent or f"KAEDRA/{__version__} (Who Visions LLC)"
         self._session = None
 
     @property

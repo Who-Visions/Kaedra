@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Research Service
+KAEDRA - Research Service
 Orchestrates deep research by combining Search, Scraping, and Synthesis.
 """
 

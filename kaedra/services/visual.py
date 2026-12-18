@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Video Generation Service — Muse Native edition.
+KAEDRA - Video Generation Service — Muse Native edition.
 
 Image and video generation have NO Muse Native equivalent on this box:
 the old Veo / Gemini image paths are removed. This module stays

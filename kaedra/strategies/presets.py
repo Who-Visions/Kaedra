@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Prompt Presets
+KAEDRA - Prompt Presets
 User-defined and built-in prompt templates.
 """
 

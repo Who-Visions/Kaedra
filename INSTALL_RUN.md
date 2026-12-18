@@ -133,8 +133,8 @@ file was modified.
 
 ## Repo quirks noted
 
-- Version drift: README says StoryEngine v7.15 / engine v8.x; `pyproject.toml`
-  says 0.0.6 "Shadow Tactician AI Assistant"; API says 0.0.9.
+- Version drift resolved Dec 18, 2026: two lines, StoryEngine 8.5 and
+  package/API 0.0.9, one source each in `kaedra/core/version.py`.
 - License conflict resolved Dec 18, 2026: LICENSE.md (Who Visions
   Source-Available v1.1, PR #13) governs and `pyproject.toml` matches it.
 - `server.py` (root) is the old v4.2 orchestrator API and imports a

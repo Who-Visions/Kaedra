@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Custom Exceptions
+KAEDRA - Custom Exceptions
 Structured error handling for better debugging and recovery.
 """
 

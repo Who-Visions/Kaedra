@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Free Tools Module
+KAEDRA - Free Tools Module
 Zero-cost API integrations for NYX and BLADE
 """
 

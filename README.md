@@ -34,9 +34,9 @@ Elite Narrative Intelligence & Cinematic Universe Architect for the VeilVerse ci
 
 KAEDRA is a **Story Engine** and **Universe Architect** for deep narrative work. She orchestrates creative writing sessions, manages complex lore databases, controls ambient lighting, and automates the production pipeline for the **VeilVerse** cinematic universe.
 
-Version: **v7.15** (per the previous README). KAEDRA is more than a writing tool — it is a complete AI Agent Framework: thread-based engineering, a FastAPI server with Google's Agent-to-Agent (A2A) protocol, visual AI, and hardware control.
+Versions: StoryEngine **8.5**, package/API **0.0.9** (two lines, one source each in `kaedra/core/version.py`). KAEDRA is more than a writing tool — it is a complete AI Agent Framework: thread-based engineering, a FastAPI server with Google's Agent-to-Agent (A2A) protocol, visual AI, and hardware control.
 
-Note: `pyproject.toml` describes the package as version 0.0.6, “KAEDRA - Shadow Tactician AI Assistant” — that description and version do not match the README; see the PR notes.
+`pyproject.toml` reads the package version dynamically from `kaedra.core.version.__version__`, and `tests/test_version_drift.py` fails if runtime code hardcodes a version again.
 
 ## ✨ Core Features
 

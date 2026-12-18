@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 #     pass
 
 from kaedra.core.local_store import LocalStore
+from kaedra.core.version import __version__
 
 # Global Config Import (Moved up for init)
 from kaedra.core.config import PROJECT_ID, LOCATION, MODEL_LOCATION, AGENT_RESOURCE_NAME, KAEDRA_HOME
@@ -105,7 +106,7 @@ CLOUD_RUN_URL = "http://127.0.0.1:8080"
 app = FastAPI(
     title="Kaedra API",
     description="Shadow Tactician Agent API",
-    version="0.0.9"
+    version=__version__
 )
 
 # Include Routers
@@ -171,7 +172,7 @@ slack_service = None # Will be initialized in startup
 
 A2A_CARD = {
     "name": "Kaedra",
-    "version": "0.0.9",
+    "version": __version__,
     "id": "kaedra-shadow-tactician",
     "description": SERVICE_DESCRIPTION,
     "role": SERVICE_ROLE,
@@ -502,7 +503,7 @@ async def health_check():
     return {
         "status": "ok",
         "service": "kaedra-shadow-tactician",
-        "version": "0.0.9",
+        "version": __version__,
         "grounding_enabled": False,
         "provider": "muse-native"
     }
@@ -512,7 +513,7 @@ async def root():
     return {
         "status": "online",
         "agent": "Kaedra",
-        "version": "0.0.9",
+        "version": __version__,
         "docs": "/docs"
     }
 
@@ -1093,7 +1094,7 @@ async def get_agent_card_standard():
         "description": SERVICE_DESCRIPTION,
         "icon": SERVICE_ICON,
         "role": SERVICE_ROLE,
-        "version": "0.0.9",
+        "version": __version__,
         "capabilities": [
             "strategic-planning",
             "intelligence-synthesis",

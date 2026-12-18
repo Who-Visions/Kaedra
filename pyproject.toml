@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kaedra"
-version = "0.0.6"
+dynamic = ["version"]
 description = "KAEDRA - Shadow Tactician AI Assistant"
 readme = "README.md"
 license = {text = "Who Visions Source-Available License v1.1 (see LICENSE.md)"}
@@ -47,6 +47,9 @@ kaedra = "kaedra.interface.cli:main"
 Homepage = "https://github.com/whovisions/kaedra"
 Documentation = "https://github.com/whovisions/kaedra#readme"
 Repository = "https://github.com/whovisions/kaedra"
+
+[tool.setuptools.dynamic]
+version = {attr = "kaedra.core.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]

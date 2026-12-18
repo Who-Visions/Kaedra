@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Council
+KAEDRA - Council
 Multi-agent discussion orchestration.
 """
 

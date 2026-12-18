@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Configuration
+KAEDRA - Configuration
 Centralized configuration for all modules.
 """
 

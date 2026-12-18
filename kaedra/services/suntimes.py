@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Sun Times Service
+KAEDRA - Sun Times Service
 Sunrise, sunset, golden hour and civil twilight for shoot planning.
 
 Pure NOAA solar-position arithmetic: no API, no key, no network, no third-party

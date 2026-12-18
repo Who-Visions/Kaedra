@@ -1,6 +1,8 @@
 """
-Hotfixes and Diagnostic extensions for StoryEngine v7.15.
+Hotfixes and Diagnostic extensions for the StoryEngine.
 """
+from kaedra.core.version import STORY_ENGINE_VERSION
+
 from .ui import console
 
 def add_diagnostics_command(engine):
@@ -8,7 +10,7 @@ def add_diagnostics_command(engine):
     Returns a callable that displays system diagnostics.
     """
     def show_diag():
-        console.print("\n[bold cyan]🩺 System Diagnostics (v7.15)[/]")
+        console.print(f"\n[bold cyan]🩺 System Diagnostics (v{STORY_ENGINE_VERSION})[/]")
 
         # 1. Context Budget
         try:

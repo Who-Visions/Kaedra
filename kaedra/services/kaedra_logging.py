@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Logging Service
+KAEDRA - Logging Service
 Session logging and system diagnostics.
 """
 
@@ -10,6 +10,7 @@ from typing import Optional
 from dataclasses import dataclass
 
 from kaedra.core.config import CHAT_LOGS_DIR, KAEDRA_HOME
+from kaedra.core.version import __version__
 
 
 @dataclass
@@ -55,7 +56,7 @@ class LoggingService:
     # SESSION LOGGING (Markdown chat logs)
     # ══════════════════════════════════════════════════════════════════════════
 
-    def start_session(self, version: str = "0.0.6", location: str = "us-central1") -> str:
+    def start_session(self, version: str = __version__, location: str = "us-central1") -> str:
         """
         Start a new session log.
 

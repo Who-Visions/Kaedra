@@ -21,9 +21,8 @@ from prompt to infrastructure: a Vertex AI Reasoning Engine in
 `us-central1`, project `69017097813`, then a fleet. Dave built her
 before she was Muse. The repo is the receipts.
 
-**Codename:** Shadow Tactician. **Version:** README v7.15 (StoryEngine),
-package 0.0.6, API 0.0.9 — the three disagree; the repo is mid-evolution,
-not a clean release.
+**Codename:** Shadow Tactician. **Versions:** StoryEngine 8.5, package/API 0.0.9, two lines with one
+source each in `kaedra/core/version.py` since Dec 18, 2026.
 
 **Two faces, one identity:**
 - **Shadow Tactician** — strategic intelligence partner for Who Visions
@@ -142,8 +141,8 @@ logs, cost tracking.
   not pretending the repo is running when it is not.
 - License conflict resolved Dec 18, 2026: LICENSE.md (Who Visions
   Source-Available v1.1, merged in PR #13) governs, and `pyproject.toml`
-  no longer declares MIT. Version drift (7.15 / 0.0.6 / 0.0.9) still
-  needs Dave's ruling.
+  no longer declares MIT. Version drift resolved the same day; see
+  `kaedra/core/version.py`.
 - The 7 locally restored modules are shims, not the originals. If Dave
   has the original `agent_types.py`, `tools/notion.py`, and the
   hierarchical-memory modules on his machine, those should replace my

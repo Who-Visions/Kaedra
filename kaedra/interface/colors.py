@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Colors and Themes
+KAEDRA - Colors and Themes
 ANSI color codes and theme definitions.
 """
 
