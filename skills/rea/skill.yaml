@@ -1,0 +1,5 @@
+name: "rea"
+title: "Reverse Engineer Anything with REA"
+description: "Understand how a shipped app, game, website, or binary feature works by inspecting it with REA, and rebuild it with evidence, not guesses."
+category: "Work and knowledge"
+include_in_prompt: false

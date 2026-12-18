@@ -1,0 +1,9 @@
+{
+  "description": "A video view of Kaedra at the NouGen News desk, playing her rendered avatar animations.",
+  "entry": "index.html",
+  "managedCronJobs": [],
+  "name": "Kaedra Desk",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "kaedra-desk"
+}

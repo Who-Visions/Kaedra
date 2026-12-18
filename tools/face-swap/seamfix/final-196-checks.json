@@ -1,0 +1,56 @@
+{
+  "info": {
+    "source_bbox": [
+      650.5,
+      109.5,
+      886.4,
+      399.4
+    ],
+    "target_bbox": [
+      109.2,
+      61.2,
+      175.2,
+      145.4
+    ],
+    "target_face_px": [
+      66.0,
+      84.2
+    ],
+    "detected_target_faces": 1,
+    "restore": true,
+    "seamfix": true,
+    "seconds_swap_stage": 10.09,
+    "seconds_total": 27.64
+  },
+  "checks": {
+    "embedding": {
+      "cos_before": 0.0974,
+      "cos_after": 0.5966,
+      "moved": 0.4991,
+      "flag": false
+    },
+    "lab_seam_delta_e": {
+      "value": 2.48,
+      "p95": 8.87,
+      "face_core_L": 63.8,
+      "flag": false
+    },
+    "seam_laplacian_ratio": {
+      "value": 1.131,
+      "flag": false
+    },
+    "jaw_gradient_ratio": {
+      "value": 0.883,
+      "flag": false
+    },
+    "teeth_gum_saturation": {
+      "value": 0.512,
+      "flag": false
+    },
+    "mask_fill_ratio": {
+      "value": 0.7,
+      "flag": false
+    },
+    "any_flag": false
+  }
+}

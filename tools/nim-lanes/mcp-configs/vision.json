@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "nim-vision": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/vision_router.py"
+      ],
+      "description": "Vision lane smart router: auto, detailed and quick image description."
+    }
+  }
+}

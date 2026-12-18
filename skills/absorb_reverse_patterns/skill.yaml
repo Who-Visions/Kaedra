@@ -1,0 +1,27 @@
+name: absorb_reverse_patterns
+title: Absorb and Reverse Patterns
+description: Reverse links, transcripts, courses and plugin pages the user sends into invariants and patterns for the user's own code, without installing, buying or adopting the source tool.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:0d052a1b-0019-42ac-b52c-e84040128062
+  - message:c82f01d3-12a7-4a76-98c1-d0d6382bde32
+  - message:c25078a3-1350-4d5b-bc7b-ca7385efa04e
+  - message:cf4ab4ed-6f07-4f11-859f-9f7be4e2bad3
+  - message:f4af12a1-5242-4875-a537-9c47f8231e51
+  - message:e4a17ee9-4622-4da9-bb78-f5498b42970e
+  - message:ee217b9b-1b04-4c7e-828d-d7f3fca238c5
+  - message:b7ba31dc-c3c2-482a-aa02-e95489fc47e2
+  - message:353bea31-c4a3-44e1-a0a0-4a504b571d0c
+  - message:f55ac1a6-1365-4c98-8792-0095f933558a
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, material the user sends is absorbed as reversed patterns with zero install, account, purchase or adoption proposals the user did not name, creator claims stay labeled unverified, and any request for proof is answered with an applied artifact and measured checks rather than a claim that absorbing happened. Duplicates and title mismatches are flagged before rework, and relayed lane numbers are never repeated as local fact until their files are read here.
+    window_days: 14
+  needs_review: false
+  rationale: 'On Dec 14, 2026 the user sent a long run of plugin links and said keep absorbing, no installs yet (message:0d052a1b-0019-42ac-b52c-e84040128062), yet the assistant kept framing the source tool as a stack to install and drive, drawing three angry corrections that the material was for reversing invariants and patterns into their own code and that the source tool was not wanted at all (message:c82f01d3-12a7-4a76-98c1-d0d6382bde32, message:c25078a3-1350-4d5b-bc7b-ca7385efa04e, message:cf4ab4ed-6f07-4f11-859f-9f7be4e2bad3). Dozens of transcripts and links followed the same day, and the user then asked to be shown taste and proof of learning in an applied artifact (message:f4af12a1-5242-4875-a537-9c47f8231e51, message:e4a17ee9-4622-4da9-bb78-f5498b42970e). Skill search found only the unmanaged rea skill, which covers inspecting shipped binaries and apps, not absorbing sent material as pattern sources. This narrow managed skill is listed in every prompt because the trigger is the user sending material, before any search would happen. Dec 15, 2026 the check worked three times and is now codified: a resent transcript was flagged already absorbed with no rework, a monetized title carrying the earlier use cases transcript was flagged as a mismatch before the real transcript arrived, and two relayed reports from another lane were verified against this box, their numbers kept as that lane claims, the exact source gap named, and only the named local equivalent built.'
+  review_after: 2026-12-30T06:34:00.000000+00:00
+  reviewed_at: 2026-12-16T06:34:00.000000+00:00

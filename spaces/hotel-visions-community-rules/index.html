@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Hotel Visions Community Rules</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #ece7f2;
+        --poster: #faf7f1;
+        --purple: #3d1e63;
+        --purple-deep: #2c1449;
+        --green: #256b54;
+        --green-deep: #1c5543;
+        --gold: #d9b36c;
+        --gold-soft: #e3c58c;
+        --ink: #241a30;
+        --cream: #f7f2e7;
+        --toggle-track: #ffffff;
+        --toggle-ink: #3d1e63;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #17101f;
+          --toggle-track: #2c1e42;
+          --toggle-ink: #e9ddf7;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--page);
+        font-family: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--ink);
+      }
+      main {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 22px 18px 40px;
+      }
+
+      /* Version toggle */
+      .toggle {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto 20px;
+        padding: 5px;
+        gap: 5px;
+        background: var(--toggle-track);
+        border: 1px solid rgba(61, 30, 99, 0.25);
+        border-radius: 999px;
+        box-shadow: 0 6px 22px rgba(44, 20, 73, 0.14);
+      }
+      .toggle button {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--toggle-ink);
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .toggle button[aria-pressed="true"] {
+        background: var(--purple);
+        color: var(--gold-soft);
+      }
+      .toggle button:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      /* Poster: cloned sign layout */
+      .poster {
+        background: var(--poster);
+        border: 14px solid #141014;
+        box-shadow: 0 24px 60px rgba(28, 14, 46, 0.35);
+        overflow: hidden;
+      }
+      .poster-head {
+        background: linear-gradient(180deg, var(--purple) 0%, var(--purple-deep) 100%);
+        text-align: center;
+        padding: 34px 24px 40px;
+      }
+      .roofline {
+        width: min(340px, 62vw);
+        height: auto;
+        display: block;
+        margin: 0 auto 6px;
+        color: var(--gold);
+      }
+      .poster-head h1 {
+        margin: 0;
+        font-weight: 300;
+        font-size: clamp(1.2rem, 5.2vw, 3.35rem);
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+        white-space: nowrap;
+        color: var(--cream);
+        line-height: 1.15;
+      }
+      .head-rule {
+        width: min(620px, 78%);
+        height: 3px;
+        margin: 26px auto 0;
+        background: var(--gold);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding: 26px 30px 8px;
+      }
+      .card { display: flex; flex-direction: column; }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+        padding: 20px 26px;
+        min-height: 118px;
+      }
+      .icon {
+        flex: 0 0 auto;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: #fdfbf6;
+        color: var(--purple);
+        display: grid;
+        place-items: center;
+      }
+      .icon svg { width: 46px; height: 46px; }
+      .card-head h2 {
+        margin: 0;
+        font-weight: 400;
+        font-size: clamp(1.35rem, 2.9vw, 1.95rem);
+        line-height: 1.22;
+        color: #2c1a12;
+      }
+      .card-body {
+        flex: 1;
+        background: linear-gradient(180deg, var(--green), var(--green-deep));
+        padding: 22px 30px 24px 62px;
+      }
+      .card-body p {
+        margin: 0;
+        font-size: 0.98rem;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--cream);
+      }
+
+      .poster-foot {
+        text-align: center;
+        padding: 26px 30px 34px;
+      }
+      .contact {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.55;
+        color: var(--purple-deep);
+      }
+      .violation {
+        max-width: 760px;
+        margin: 18px auto 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #1d1626;
+      }
+      .brand {
+        margin: 26px 0 0;
+        font-family: "Marcellus", Georgia, serif;
+        font-size: clamp(1.7rem, 5vw, 2.7rem);
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        color: var(--purple);
+      }
+      .brand .amp { color: var(--green); }
+
+      @media (max-width: 680px) {
+        main { padding: 16px 10px 32px; }
+        .toggle { width: 100%; }
+        .toggle button { flex: 1; padding: 10px 8px; font-size: 0.85rem; }
+        .poster { border-width: 8px; }
+        .poster-head { padding: 26px 14px 30px; }
+        .grid { grid-template-columns: 1fr; gap: 14px; padding: 18px 14px 4px; }
+        .card-head { gap: 18px; padding: 16px 18px; min-height: 96px; }
+        .icon { width: 62px; height: 62px; }
+        .icon svg { width: 38px; height: 38px; }
+        .card-body { padding: 18px 20px 20px 34px; }
+        .poster-foot { padding: 22px 18px 28px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .toggle button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="toggle" role="group" aria-label="Choose version">
+        <button type="button" id="btn-hotel" aria-pressed="true">Hotel Visions</button>
+        <button type="button" id="btn-university" aria-pressed="false">NouGen University</button>
+      </div>
+
+      <article class="poster" aria-label="Community rules poster">
+        <header class="poster-head">
+          <svg class="roofline" viewBox="0 0 340 92" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M28 82 L170 8 L312 82" />
+            <path d="M238 44 L238 14 L282 14 L282 66" />
+          </svg>
+          <h1>COMMUNITY RULES</h1>
+          <div class="head-rule" aria-hidden="true"></div>
+        </header>
+
+        <div class="grid">
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M24 40C10 30 6 22.5 6 15.8 6 10.6 10 7 14.6 7c3.8 0 7.2 2.1 9.4 5.4C26.2 9.1 29.6 7 33.4 7 38 7 42 10.6 42 15.8c0 6.7-4 14.2-18 24.2Z"/>
+                  <path d="M15 24.5 21 30a3.4 3.4 0 0 0 4.8 0l.7-.7M33 24.5 27.5 30M18.5 28l2.2 2.2M22 31.4l1.6 1.6"/>
+                </svg>
+              </span>
+              <h2>Respect Your Neighbors</h2>
+            </div>
+            <div class="card-body"><p data-copy="neighbors"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 6l1.6 4.4L16 12l-4.4 1.6L10 18l-1.6-4.4L4 12l4.4-1.6Z"/>
+                  <path d="M7 28l1.1 3L11 32l-2.9 1L7 36l-1.1-3L3 32l2.9-1Z"/>
+                  <path d="M20 42V24.5a3.5 3.5 0 0 1 7 0V20a3.5 3.5 0 0 1 7 0v2.5a3.5 3.5 0 0 1 7 0V31c0 6.6-4.7 11-11.5 11S20 42 20 42Z"/>
+                  <path d="M27 24.5V31M34 22.5V30"/>
+                </svg>
+              </span>
+              <h2>Keep Common Spaces Clean</h2>
+            </div>
+            <div class="card-body"><p data-copy="clean"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 34V12a5 5 0 0 1 10 0M30 34V12a5 5 0 0 1 10 0"/>
+                  <path d="M14 20h16M14 27h16"/>
+                  <path d="M4 40c3-2.6 6-2.6 9 0s6 2.6 9 0 6-2.6 9 0 6 2.6 9 0 3-1.8 4-1.2"/>
+                </svg>
+              </span>
+              <h2>Amenity Hours</h2>
+            </div>
+            <div class="card-body"><p data-copy="amenity"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 19v10h7l13 10V9L13 19H6Z"/>
+                  <path d="M34 24h9"/>
+                </svg>
+              </span>
+              <h2>Respect Quiet Times</h2>
+            </div>
+            <div class="card-body"><p data-copy="quiet"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 33c0-4 2-6 6-7l4.5-8c1.2-2.2 3-3 6-3h5c3 0 4.8.8 6 3L37 26c4 1 6 3 6 7v3h-6M5 36h6"/>
+                  <path d="M17 36h14"/>
+                  <circle cx="14" cy="36" r="3.4"/>
+                  <circle cx="34" cy="36" r="3.4"/>
+                  <path d="M24 15v11M13.5 26h21"/>
+                </svg>
+              </span>
+              <h2>Guest Parking</h2>
+            </div>
+            <div class="card-body"><p data-copy="parking"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 24h14"/>
+                  <rect x="11" y="15" width="6" height="18" rx="1.5"/>
+                  <rect x="31" y="15" width="6" height="18" rx="1.5"/>
+                  <path d="M6 19v10M42 19v10"/>
+                </svg>
+              </span>
+              <h2>Gym Etiquette</h2>
+            </div>
+            <div class="card-body"><p data-copy="gym"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 38 38 26l2.5 5.5L14.5 43.5Z"/>
+                  <path d="M34 28l2.5 5.5"/>
+                  <path d="M12 30c-3-3 2-5 0-9M19 27c-3-3 2-5 0-9"/>
+                </svg>
+              </span>
+              <h2>Smoking</h2>
+            </div>
+            <div class="card-body"><p data-copy="smoking"></p></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+                  <ellipse cx="24" cy="33" rx="9" ry="7.5"/>
+                  <ellipse cx="9.5" cy="24" rx="4" ry="5.4" transform="rotate(-18 9.5 24)"/>
+                  <ellipse cx="17" cy="15.5" rx="4.2" ry="5.8" transform="rotate(-6 17 15.5)"/>
+                  <ellipse cx="27.5" cy="14.5" rx="4.2" ry="5.8" transform="rotate(6 27.5 14.5)"/>
+                  <ellipse cx="37" cy="21" rx="4" ry="5.4" transform="rotate(18 37 21)"/>
+                </svg>
+              </span>
+              <h2>Pets</h2>
+            </div>
+            <div class="card-body"><p data-copy="pets"></p></div>
+          </section>
+        </div>
+
+        <footer class="poster-foot">
+          <p class="contact"><span data-copy="office"></span><br /><span data-copy="security"></span></p>
+          <p class="violation" data-copy="violation"></p>
+          <p class="brand" id="brand"></p>
+        </footer>
+      </article>
+    </main>
+
+    <script>
+      var VERSIONS = {
+        hotel: {
+          title: "Hotel Visions Community Rules",
+          brand: "HOTEL VISIONS",
+          copy: {
+            neighbors: "Treat everyone in the hotel with kindness, understanding, and consideration.",
+            clean: "Take care of common spaces and help maintain a clean environment throughout the hotel.",
+            amenity: "The pool & pickleball court hours are dusk to dawn. No guests are allowed in these spaces after sundown.",
+            quiet: "Remember to keep noise levels low, especially during quiet hours for relaxation and focus. Quiet hours are between 10PM-7AM.",
+            parking: "Guest parking passes are available at the front desk or with the security officer on an hourly basis & must be displayed. There is NO overnight parking available for guests.",
+            gym: "When using the fitness center, shoes and shirts are required. Do not drop heavy weights or play music without headphones. Wipe down all equipment after use.",
+            smoking: "Per your stay agreement, smoking is prohibited in all rooms, indoor and outdoor common areas, balconies, and near building entrances to ensure clean air for all guests.",
+            pets: "All pets must be leashed at all times in common areas & elevators. Excessive barking and howling will not be tolerated.",
+            office: "Front Desk: guest parking passes & questions",
+            security: "Security Officer: on duty overnight",
+            violation: "Any guest who violates any of these policies will be subject to stay fines, as well as potential removal from the hotel."
+          }
+        },
+        university: {
+          title: "NouGen University Community Rules",
+          brand: "NOUGEN UNIVERSITY",
+          copy: {
+            neighbors: "Treat everyone on campus with kindness, understanding, and consideration.",
+            clean: "Take care of common spaces and help maintain a clean environment throughout the university.",
+            amenity: "The pool & pickleball court hours are dusk to dawn. No students are allowed in these spaces after sundown.",
+            quiet: "Remember to keep noise levels low, especially during quiet hours for relaxation and focus. Quiet hours are between 10PM-7AM.",
+            parking: "Guest parking passes are available at the campus office or with the security officer on an hourly basis & must be displayed. There is NO overnight parking available for guests.",
+            gym: "When using the fitness center, shoes and shirts are required. Do not drop heavy weights or play music without headphones. Wipe down all equipment after use.",
+            smoking: "Per your housing agreement, smoking is prohibited in all residence halls, indoor and outdoor common areas, balconies, and near building entrances to ensure clean air for all students.",
+            pets: "All pets must be leashed at all times in common areas & elevators. Excessive barking and howling will not be tolerated.",
+            office: "Campus Office: guest parking passes & questions",
+            security: "Security Officer: on duty overnight",
+            violation: "Any student who violates any of these policies will be subject to conduct fines, as well as potential housing termination."
+          }
+        }
+      };
+
+      var buttons = {
+        hotel: document.getElementById("btn-hotel"),
+        university: document.getElementById("btn-university")
+      };
+
+      function show(name) {
+        var version = VERSIONS[name];
+        document.title = version.title;
+        document.getElementById("brand").textContent = version.brand;
+        var nodes = document.querySelectorAll("[data-copy]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = version.copy[nodes[i].getAttribute("data-copy")];
+        }
+        buttons.hotel.setAttribute("aria-pressed", name === "hotel" ? "true" : "false");
+        buttons.university.setAttribute("aria-pressed", name === "university" ? "true" : "false");
+      }
+
+      buttons.hotel.addEventListener("click", function () { show("hotel"); });
+      buttons.university.addEventListener("click", function () { show("university"); });
+      show("hotel");
+    </script>
+  </body>
+</html>

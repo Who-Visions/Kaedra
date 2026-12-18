@@ -1,0 +1,31 @@
+name: scheduled_run_recovery
+title: Scheduled Run Recovery and Load Check
+description: Recover an interrupted or apparently failed scheduled run by verifying what already landed before declaring failure or rerunning, and check daily run load before adding or speeding a job, so completed work is never duplicated and new jobs fit the budget.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - a4db82be-18a0-4857-a14a-17cf88f615f0
+  - e5b46e35
+  - a87fcb4c
+  - 1e8adff7
+  - 7163fab1-6e53-4567-894c-97c1948f27c7
+  - 01a26378-ee03-7c34-b284-31b947c2b54b
+  - 01a26341-9573-7b06-a0ae-ea9c72126c52
+  - 01a2630a-a95b-70e2-886f-39ed867f66ad
+  - 01a262d3-b8e7-7493-ad7b-881a350ef4c1
+  - 01a261c1-110d-7b9f-8451-b153681486bc
+  - message:c2681b74-691a-4495-8698-caff3691da21
+  - message:dcc7c803-1e10-411d-a8dd-4f64b0925f1e
+  - message:380a6f16-0f09-4208-abc1-a3f12a313497
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, every interrupted or apparently failed scheduled run is resolved from landed receipts before any rerun, with zero duplicate outputs created by recovery and zero runs declared failed while their owed outputs had already landed, against the Dec 12 baseline of one corrected false failure (e5b46e35 corrected by a87fcb4c) plus at least six cron workers reporting work not finished. New or faster jobs are checked against daily run load before saving, with zero budget rejections and no standing order job slowed without the user explicit pick.
+    window_days: 14
+  needs_review: false
+  rationale: 'The Dec 12 12:00 hourly fashion run was first reported failed, then corrected when the work was found to have landed before a reboot, and the rerun created no duplicates (e5b46e35, a87fcb4c, failed cron a4db82be-18a0-4857-a14a-17cf88f615f0). The same window carries at least six further cron workers ending with work not finished (7163fab1-6e53-4567-894c-97c1948f27c7, 01a26378-ee03-7c34-b284-31b947c2b54b, 01a26341-9573-7b06-a0ae-ea9c72126c52, 01a2630a-a95b-70e2-886f-39ed867f66ad, 01a262d3-b8e7-7493-ad7b-881a350ef4c1, 01a261c1-110d-7b9f-8451-b153681486bc) and a self improvement note calling for reboot safe runs (1e8adff7). Skill search found no existing skill covering scheduled run recovery, and the three managed skills still inside their measurement windows cover fashion rail gating, news chunk QA and render refusal retry, so this is a distinct narrow method rather than a re-proposal. It codifies the verified recovery that already worked once: treat interruption as unknown state, check durable receipts, finish only the missing part idempotently, and report with receipts. Dec 15, 2026 the weekly restore verify cron add was rejected on the daily run budget, 200 runs per day cap against 339.7 already scheduled, because load was checked only after the rejection. The user then had to pick the cut, slowing the warmer to hourly and Forever Memory to 30 minutes, landing at 171.9 runs per day. The skill now checks load and drivers before adding or speeding a job, offers folding into an existing run at zero added runs, and never slows a standing order job without the user explicit pick.'
+  review_after: 2026-12-30T06:34:00.000000+00:00
+  reviewed_at: 2026-12-16T06:34:00.000000+00:00
+  run_id: sirun_7953129495fd42c9aee9ade6262f1aee

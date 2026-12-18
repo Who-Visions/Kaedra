@@ -1,0 +1,27 @@
+name: talking_video_identity_lock
+title: Talking Video Identity and Script Lock
+description: Animate an established character talking with face and skin tone locked to the reference still and the video native voice, then play the clip through, transcribe and diff the spoken words against the script, and scene cut scan any recut before presenting.
+category: Creation
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:0a675389-59b7-453c-baf2-073200eb6f25
+  - message:adf73219-fa92-4466-9df2-9cc64a922447
+  - message:03ad4e4e-7444-4a04-82a2-c5b7c563f127
+  - message:7e6bdc71-7db2-48a6-b349-9fdcce0be2e9
+  - message:97824913-33fd-4315-8876-797ead5376ef
+  - message:fab8dc7f-c5f5-4be6-9c78-d2c3e7f48a7c
+  - message:206220f9-de7a-45b3-a4c3-43c22e31f741
+  - message:5b6328a9-9fe8-4034-b215-13d34abbb2e5
+  - message:90ca3158-5841-486d-80cd-f78688989796
+  - message:da1f3669-6605-4a9d-8c64-eb4c0de9a830
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, talking animations of the established character ship with native voice in the requested accent, no dubbed track, and skin tone frame checked against the still, with zero user corrections about dubbing, accent or skin darkening. Every presented clip was played through and transcribed against its script first, native aspect is composed rather than letterboxed, and no splice is presented as clean, so dropped lines, black head misreads, picture logic flaws and jump cuts are caught before the user sees them.
+    window_days: 14
+  needs_review: false
+  rationale: 'Five user corrections landed inside about twenty minutes on Dec 14, 2026 while animating the established character talking: hard lock to the reference picture and skin tone (message:0a675389-59b7-453c-baf2-073200eb6f25), let the video talk (message:adf73219-fa92-4466-9df2-9cc64a922447), use the video voice and do not dub (message:03ad4e4e-7444-4a04-82a2-c5b7c563f127), American accent (message:7e6bdc71-7db2-48a6-b349-9fdcce0be2e9), and skin tone keeps getting shades darker in video (message:97824913-33fd-4315-8876-797ead5376ef). Two regenerations went darker still, and color correcting the original take toward the still is what worked, with the correction amount still unconfirmed. Skill search found no skill covering talking animation identity and voice, and the managed fashion and render skills cover stills and refusals, so this is a distinct narrow method kept to search discovery rather than every prompt. Dec 17, 2026 the identity and voice gates held while everything around them failed: a vertical version was the wide cut inside a tall frame until the user asked for a native rerender (message:fab8dc7f-c5f5-4be6-9c78-d2c3e7f48a7c), clips were reported dark from their black opening frames without being played (message:206220f9-de7a-45b3-a4c3-43c22e31f741), a laptop screen rendered on the back of the laptop (message:5b6328a9-9fe8-4034-b215-13d34abbb2e5), several clips shipped with words unverified and the user asked to be the ear gate, and when one 30 second take was finally transcribed it had dropped a line and mangled the punchline, after which a spliced recut was presented as clean until the user named the jump cuts (message:da1f3669-6605-4a9d-8c64-eb4c0de9a830). The skill now covers transcription diff, playthrough, picture logic, native aspect and honest edit labeling alongside the identity lock, because search showed no other skill covering native talking clip QA and the news chunk skill covers filed news packages only.'
+  review_after: 2026-12-31T05:20:00.000000+00:00
+  reviewed_at: 2026-12-18T05:20:00.000000+00:00

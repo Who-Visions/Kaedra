@@ -1,0 +1,9 @@
+{
+  "description": "A live archive of Kaedra's NouGen News chunks, showing staged and filed chunks with audio, scripts, deadlines and B-roll.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Kaedra Chunk Desk",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "kaedra-chunk-desk"
+}

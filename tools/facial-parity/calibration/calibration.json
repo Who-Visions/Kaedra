@@ -1,0 +1,113 @@
+{
+  "reference": "~/workspace/avatars/avatar-1796630478239626575-0.webp",
+  "scoring": {
+    "embed_lo": 0.05,
+    "embed_hi": 0.45,
+    "w_embed": 0.7,
+    "w_geo": 0.3,
+    "bands": {
+      "accept": 70.0,
+      "review": 50.0
+    },
+    "skin_min": 0.45,
+    "angle_override": "reject + (nose_offset > 0.30 or eye_tilt > 0.25) + geometry >= 85 -> review"
+  },
+  "cases": [
+    {
+      "case": "avatar_self",
+      "image": "~/workspace/avatars/avatar-1796630478239626575-0.webp",
+      "note": "avatar vs itself; sanity check, expect cos 1.0",
+      "verdict": "accept",
+      "parity_score": 100.0,
+      "cosine": 1.0,
+      "embed_score": 100.0,
+      "geometry_score": 100.0,
+      "det_score": 0.878,
+      "skin_fraction": 0.613,
+      "frontalness": {
+        "eye_tilt": 0.233,
+        "nose_offset": 0.071
+      }
+    },
+    {
+      "case": "render22_premiere_face",
+      "image": "~/workspace/your_files/kaedra-renders/22-remix-premiere-avatar-face.webp",
+      "note": "known good face match; 2nd-generation premiere shot, tilted face",
+      "verdict": "review",
+      "parity_score": 58.3,
+      "cosine": 0.2149,
+      "embed_score": 41.2,
+      "geometry_score": 98.2,
+      "det_score": 0.906,
+      "skin_fraction": 0.572,
+      "frontalness": {
+        "eye_tilt": 0.324,
+        "nose_offset": 0.101
+      }
+    },
+    {
+      "case": "render28_thong_front",
+      "image": "~/workspace/your_files/kaedra-renders/28-night-thong-bikini-gold-front.webp",
+      "note": "known good face match; frontal studio",
+      "verdict": "accept",
+      "parity_score": 99.0,
+      "cosine": 0.4565,
+      "embed_score": 100.0,
+      "geometry_score": 96.6,
+      "det_score": 0.91,
+      "skin_fraction": 0.707,
+      "frontalness": {
+        "eye_tilt": 0.033,
+        "nose_offset": 0.009
+      }
+    },
+    {
+      "case": "render31_thong_back",
+      "image": "~/workspace/your_files/kaedra-renders/31-thong-back-studio.png",
+      "note": "known good face match; over-shoulder back view, face turned",
+      "verdict": "accept",
+      "parity_score": 89.6,
+      "cosine": 0.4123,
+      "embed_score": 90.6,
+      "geometry_score": 87.5,
+      "det_score": 0.912,
+      "skin_fraction": 0.482,
+      "frontalness": {
+        "eye_tilt": 0.115,
+        "nose_offset": 0.343
+      }
+    },
+    {
+      "case": "render38_miniskirt_front",
+      "image": "~/workspace/your_files/kaedra-renders/38-night-mini-skirt-front-studio-face-fix.webp",
+      "note": "known good face match; frontal studio face-fix",
+      "verdict": "accept",
+      "parity_score": 94.5,
+      "cosine": 0.4242,
+      "embed_score": 93.6,
+      "geometry_score": 96.7,
+      "det_score": 0.907,
+      "skin_fraction": 0.7,
+      "frontalness": {
+        "eye_tilt": 0.033,
+        "nose_offset": 0.009
+      }
+    },
+    {
+      "case": "negative_zendaya",
+      "image": "~/workspace/facial-parity/calibration/zendaya-face.jpg",
+      "note": "negative control: a real celebrity face (Zendaya, Oscars pink gown), not Kaedra; cropped to her face so the detector cannot pick the wall false positive",
+      "verdict": "reject",
+      "parity_score": 26.2,
+      "cosine": 0.0125,
+      "embed_score": 0.0,
+      "geometry_score": 87.4,
+      "det_score": 0.847,
+      "skin_fraction": 0.978,
+      "frontalness": {
+        "eye_tilt": 0.009,
+        "nose_offset": 0.008
+      }
+    }
+  ]
+}

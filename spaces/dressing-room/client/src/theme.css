@@ -1,0 +1,93 @@
+/* Site palette default from nougenai.com/news, exact tokens:
+   neon #39FF88 main color, emerald #10B981 buttons and accents and card
+   borders and avatar accents, gold #CFAF5A glows and rings and bullets and
+   key numbers, obsidian #05050A background, text #EDEDED off-white. */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: Didot, "Playfair Display", "Bodoni MT", Georgia, serif;
+}
+
+/* Defaults only: ROOM_CONFIG in App.tsx resolves brand palette onto these
+   variables at runtime, so a rebrand is a config change. One obsidian room in both system modes: the site palette is the default
+   theme, so light mode does not lift it to a different salon. Surfaces and
+   muted text are mixes of the exact palette tokens only. */
+:root {
+  color-scheme: dark;
+  --neon: #39FF88;
+  --emerald: #10B981;
+  --gold: #CFAF5A;
+  --gold-bright: #CFAF5A;
+  --obsidian: #05050A;
+  --off-white: #EDEDED;
+  --bg: #05050A;
+  --surface: color-mix(in srgb, var(--obsidian) 92%, var(--emerald) 8%);
+  --surface-2: color-mix(in srgb, var(--obsidian) 86%, var(--emerald) 14%);
+  --text: #EDEDED;
+  --dim: color-mix(in srgb, var(--off-white) 68%, var(--obsidian) 32%);
+  --border: #10B981;
+  --accent: #39FF88;
+  --on-accent: #05050A;
+  --mirror-frame: #CFAF5A;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #05050A;
+    --text: #EDEDED;
+    --border: #10B981;
+    --accent: #39FF88;
+    --neon: #39FF88;
+    --emerald: #10B981;
+    --gold: #CFAF5A;
+    --gold-bright: #CFAF5A;
+    --mirror-frame: #CFAF5A;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+@keyframes bulb-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes render-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb-dot, .render-shimmer-bar {
+    animation: none !important;
+  }
+}

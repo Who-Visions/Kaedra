@@ -1,0 +1,46 @@
+{
+  "mcpServers": {
+    "nim-kimi": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/kimi_lane.py"
+      ],
+      "description": "Dedicated Kimi K3.1 Pro lane, 1M context, thinking and vision."
+    },
+    "nim-nemo": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/nemo_router.py"
+      ],
+      "description": "Nemo family smart router: fast, balanced and deep modes with fallback."
+    },
+    "nim-vision": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/vision_router.py"
+      ],
+      "description": "Vision lane smart router: auto, detailed and quick image description."
+    },
+    "nim-code": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/code_lane.py"
+      ],
+      "description": "Code lane: completion and review."
+    },
+    "nim-guard": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/guard_lane.py"
+      ],
+      "description": "Guard lane: safety and topic checks."
+    },
+    "nim-odds": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/odds_lane.py"
+      ],
+      "description": "Odds and ends: translation and embeddings."
+    }
+  }
+}
