@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Tree of Thought Strategy
+KAEDRA - Tree of Thought Strategy
 Multi-path reasoning with branch exploration.
 """
 

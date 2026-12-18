@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Entry Point
+KAEDRA - Entry Point
 Run with: python -m kaedra
 """
 

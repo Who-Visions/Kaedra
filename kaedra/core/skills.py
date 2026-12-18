@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.9 - Skills Module
+KAEDRA - Skills Module
 Progressive disclosure skill system inspired by Claude Agent Skills.
 
 Features:

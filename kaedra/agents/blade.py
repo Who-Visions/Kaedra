@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - BLADE Agent
+KAEDRA - BLADE Agent
 System orchestrator with command authority over Blade1TB operations.
 """
 

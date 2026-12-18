@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Invoice Service
+KAEDRA - Invoice Service
 Unified invoice management for Stripe and Square.
 """
 

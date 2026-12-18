@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Command Line Interface
+KAEDRA - Command Line Interface
 Main CLI entry point with command parsing and dispatch.
 """
 

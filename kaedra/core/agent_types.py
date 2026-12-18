@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Agent Types (LOCAL RESTORE, 2026-12-06)
+KAEDRA - Agent Types (LOCAL RESTORE, 2026-12-06)
 
 `kaedra.core.agent_types` is imported by `kaedra/agents/base.py`,
 `kaedra/agents/kaedra.py` and `kaedra/api/main.py`, but the module was

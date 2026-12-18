@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Response Router
+KAEDRA - Response Router
 Handles async response dispatch to multiple handlers (logging, TUI, webhooks).
 """
 

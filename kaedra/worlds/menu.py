@@ -6,6 +6,7 @@ from rich.prompt import Prompt
 from rich.tree import Tree
 from rich.panel import Panel
 
+from kaedra.core.version import STORY_ENGINE_VERSION
 from kaedra.worlds.store import list_worlds
 
 # Force terminal width to avoid "1 word per line" issue in constrained environments
@@ -23,7 +24,7 @@ def select_world_interactive() -> str | None:
         by_universe[w.universe].append(w)
 
     console.clear()
-    console.print(Panel("[bold cyan]KAEDRA StoryEngine[/] [dim]v7.15[/]\n[bold]World Select[/]", border_style="dim"))
+    console.print(Panel(f"[bold cyan]KAEDRA StoryEngine[/] [dim]v{STORY_ENGINE_VERSION}[/]\n[bold]World Select[/]", border_style="dim"))
 
     root = Tree("Universes")
     index_map: dict[str, str] = {}

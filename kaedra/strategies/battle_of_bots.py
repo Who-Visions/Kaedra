@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Battle of Bots Strategy
+KAEDRA - Battle of Bots Strategy
 Adversarial validation through competing perspectives.
 """
 

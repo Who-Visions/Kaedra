@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - NYX Agent
+KAEDRA - NYX Agent
 Temporal oracle and multiversal navigator from Timeline Φ.
 """
 

@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Shadow Tactician
+KAEDRA - Shadow Tactician
 Strategic AI Intelligence Partner for Who Visions LLC
 """
 

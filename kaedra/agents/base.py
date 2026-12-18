@@ -1,5 +1,5 @@
 """
-KAEDRA v0.0.6 - Base Agent
+KAEDRA - Base Agent
 Abstract base class for all agents.
 """
 

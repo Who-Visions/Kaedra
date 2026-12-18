@@ -1,5 +1,5 @@
 """
-🧠 StoryEngine v8.5 - Modular Orchestrator
+🧠 StoryEngine - Modular Orchestrator (version: kaedra.core.version.STORY_ENGINE_VERSION)
 Main engine class importing from modular components.
 """
 import sys
@@ -18,6 +18,7 @@ from collections import deque
 from dataclasses import dataclass, field
 
 from kaedra.core.config import KAEDRA_HOME
+from kaedra.core.version import STORY_ENGINE_VERSION
 
 from kaedra.core.muse_native import get_muse_client, MuseNativeClient, MuseNativeUnavailable, types, map_model
 from rich.prompt import Prompt, Confirm
@@ -2223,7 +2224,7 @@ OUTPUT (Markdown):
 
         self.console.print(Rule(style="bold #D700FF"))
         self.console.print(Panel.fit(
-            "[bold #D700FF]🎬 KAEDRA STORYENGINE v8.5[/]\n[story.lore]Martian Frontier | Elite Stream | Absolute Persistence[/]",
+            f"[bold #D700FF]🎬 KAEDRA STORYENGINE v{STORY_ENGINE_VERSION}[/]\n[story.lore]Martian Frontier | Elite Stream | Absolute Persistence[/]",
             border_style="#D700FF",
             padding=(1, 4)
         ))
@@ -2325,7 +2326,7 @@ OUTPUT (Markdown):
             self.lights.shutdown()
             self.console.print("[bold #76FF03]✔ Narrative wave archived successfully.[/]")
 
-ENGINE_VERSION = "7.15"
+ENGINE_VERSION = STORY_ENGINE_VERSION
 
 def startup_world_select() -> dict:
     result = select_world_interactive()
