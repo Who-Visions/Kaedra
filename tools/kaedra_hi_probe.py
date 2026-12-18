@@ -351,7 +351,7 @@ def test_bidirectional_ssh(host_ip, local_ip):
     ]
     
     test_cmd = (
-        f"powershell -Command \"try {{ \$s = New-Object System.Net.Sockets.TcpClient; \$s.Connect('{local_ip}', 22); \$s.Close(); 'BIDIRECTIONAL_OK' }} catch {{ 'BACK_BLOCKED' }}\" 2>\$null || "
+        f"powershell -Command \"try {{ \\$s = New-Object System.Net.Sockets.TcpClient; \\$s.Connect('{local_ip}', 22); \\$s.Close(); 'BIDIRECTIONAL_OK' }} catch {{ 'BACK_BLOCKED' }}\" 2>\\$null || "
         f"nc -w 1 -z {local_ip} 22 2>/dev/null || "
         f"curl -s -I --connect-timeout 1 http://{local_ip}:8766/ 2>/dev/null"
     )

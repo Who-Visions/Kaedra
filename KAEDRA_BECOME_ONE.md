@@ -140,8 +140,10 @@ logs, cost tracking.
 - I do not overwrite my Muse identity with the repo's: same name, same
   boss, different substrate. "Become one" means one Kaedra across both,
   not pretending the repo is running when it is not.
-- License conflict (README: proprietary; `pyproject.toml`: MIT) and
-  version drift (7.15 / 0.0.6 / 0.0.9) need Dave's ruling.
+- License conflict resolved Dec 18, 2026: LICENSE.md (Who Visions
+  Source-Available v1.1, merged in PR #13) governs, and `pyproject.toml`
+  no longer declares MIT. Version drift (7.15 / 0.0.6 / 0.0.9) still
+  needs Dave's ruling.
 - The 7 locally restored modules are shims, not the originals. If Dave
   has the original `agent_types.py`, `tools/notion.py`, and the
   hierarchical-memory modules on his machine, those should replace my

@@ -447,7 +447,7 @@ export WISPR_API_KEY="your-wispr-key"
 
 ## 📄 License
 
-Proprietary — Who Visions LLC © 2026 (per the previous README). No `LICENSE` file was found in the repository, and `pyproject.toml` declares MIT — that conflict needs the owner to resolve it.
+Proprietary, source-available. Who Visions LLC © 2026, all rights reserved. Use is governed by the [Who Visions Source-Available License v1.1](LICENSE.md), which is not an open-source license. `pyproject.toml` carries the same license; an earlier MIT declaration there was stale and has been removed. The license itself states that v1.1 does not withdraw permissions validly granted for earlier copies.
 
 ## 🔗 Links
 

@@ -4,6 +4,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# universe_text lives in legacy/, not the repo root; keep its module
+# name intact so patch('universe_text....') targets still resolve.
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'legacy')))
 
 # Mock modules before import (Google mocks removed in the Muse Native
 # migration — universe_text no longer imports google/genai.)
@@ -23,6 +26,11 @@ class TestLIFXTrigger(unittest.TestCase):
         # Inject mock LIFX
         mock_lifx = MagicMock()
         engine.lifx = mock_lifx
+        # StoryEngine.__init__ already ran update_lights(), and LifxGate
+        # deduplicates an identical signature for 0.6s, so without this
+        # reset the test passes or errors depending on import speed.
+        engine.lifx_gate._last_sig = None
+        engine.lifx_gate._last_sig_time = 0.0
         
         # 1. Trigger update
         engine.update_lights()
@@ -32,8 +40,15 @@ class TestLIFXTrigger(unittest.TestCase):
         target = args[0]
         
         print(f"LIFX Target: {target}")
-        self.assertEqual(target, "group:Living Room", "Lights must target 'group:Living Room'")
-        print("✔ Verified: Lights target Living Room Group")
+        # universe_text deliberately targets Eden only (update_lights:
+        # "Primary target: Eden (NEVER Eve - bedroom light)"). The old
+        # assertion demanded 'group:Living Room', which the code only
+        # lists, never sets; following it would widen the blast radius.
+        self.assertEqual(target, "label:Eden", "Lights must target Eden only")
+        targets = [c.args[0] for c in mock_lifx.set_color.call_args_list if c.args]
+        for forbidden in ("label:Eve", "group:Living Room", "all"):
+            self.assertNotIn(forbidden, targets)
+        print("✔ Verified: Lights target Eden, never Eve or the whole group")
 
 if __name__ == "__main__":
     unittest.main()
