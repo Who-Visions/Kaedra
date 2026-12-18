@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Kaedra's desk: second chair feed for NouGen News, with idle, working, making and milestone loops, a live New York clock and the desk wire." />
+    <link rel="icon" href="data:," />
+    <title>Kaedra Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --black: #050807;
+        --panel: #0a0f0c;
+        --panel-2: #0e1511;
+        --line: rgba(74, 222, 128, 0.22);
+        --green: #3ddc74;
+        --green-bright: #7dffab;
+        --green-deep: #0c3b21;
+        --gold: #d4af37;
+        --gold-bright: #f2d06b;
+        --ink: #f4f7f2;
+        --muted: #9db3a4;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(1100px 520px at 50% -10%, rgba(61, 220, 116, 0.13), transparent 62%),
+          radial-gradient(700px 420px at 88% 110%, rgba(212, 175, 55, 0.08), transparent 60%),
+          var(--black);
+        color: var(--ink);
+        font-family: "Barlow", system-ui, sans-serif;
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { min-height: 2.75rem; font-family: inherit; cursor: pointer; }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 30px) clamp(14px, 3.5vw, 36px) 26px;
+      }
+
+      /* Header bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-bottom: 16px;
+      }
+      .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .brand .mark {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        font-size: clamp(30px, 4.6vw, 44px);
+        letter-spacing: 0.04em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+      .brand .mark .nou { color: var(--gold-bright); }
+      .brand .mark .gen { color: var(--green); }
+      .brand .desk-label {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: clamp(16px, 2.4vw, 21px);
+        font-weight: 600;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .clockbox { text-align: right; }
+      .clock {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: flex-end;
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        font-size: clamp(26px, 4vw, 38px);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+      }
+      .clock .zone { color: var(--gold-bright); font-size: 0.55em; letter-spacing: 0.18em; }
+      .live-dot {
+        width: 11px; height: 11px; border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 0 rgba(61, 220, 116, 0.55);
+        animation: pulse 2s ease-out infinite;
+        flex: none;
+      }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(61, 220, 116, 0.55); }
+        70% { box-shadow: 0 0 0 12px rgba(61, 220, 116, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(61, 220, 116, 0); }
+      }
+      .dateline {
+        color: var(--muted);
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-top: 4px;
+      }
+
+      /* Stage */
+      .stage {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--panel);
+        aspect-ratio: 16 / 9;
+        max-height: min(74dvh, 760px);
+        width: 100%;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0,0,0,0.6);
+      }
+      .circuit {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        opacity: 0.5;
+      }
+      .stage-glow {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(560px 420px at 50% 42%, rgba(61, 220, 116, 0.20), transparent 66%),
+          linear-gradient(180deg, rgba(0,0,0,0.25), transparent 30%, transparent 62%, rgba(0,0,0,0.55));
+        pointer-events: none;
+      }
+      .feed {
+        position: absolute;
+        top: 0; bottom: 0; left: 50%;
+        transform: translateX(-50%);
+        height: 100%;
+        aspect-ratio: 1 / 1;
+        max-width: 100%;
+      }
+      .feed video {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: opacity 220ms ease;
+      }
+      .feed video.fading { opacity: 0; }
+      .feed-frame {
+        position: absolute; inset: 0;
+        border-left: 1px solid rgba(212, 175, 55, 0.55);
+        border-right: 1px solid rgba(212, 175, 55, 0.55);
+        pointer-events: none;
+      }
+      .corner {
+        position: absolute; width: 26px; height: 26px;
+        border-color: var(--gold);
+        border-style: solid;
+        border-width: 0;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .corner.tl { top: 14px; left: 14px; border-top-width: 3px; border-left-width: 3px; }
+      .corner.tr { top: 14px; right: 14px; border-top-width: 3px; border-right-width: 3px; }
+      .corner.bl { bottom: 14px; left: 14px; border-bottom-width: 3px; border-left-width: 3px; }
+      .corner.br { bottom: 14px; right: 14px; border-bottom-width: 3px; border-right-width: 3px; }
+
+      .feed-tag {
+        position: absolute;
+        top: 16px; left: 52px;
+        z-index: 5;
+        display: flex; align-items: center; gap: 8px;
+        background: rgba(5, 8, 7, 0.72);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px 6px 11px;
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .feed-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+      .feed-tag .mode { color: var(--green-bright); }
+
+      .side-readout {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        writing-mode: vertical-rl;
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        font-size: 15px;
+        color: rgba(157, 179, 164, 0.75);
+        pointer-events: none;
+      }
+      .side-readout.left { left: 22px; transform: translateY(-50%) rotate(180deg); }
+      .side-readout.right { right: 22px; }
+
+      /* Desk front */
+      .desk {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 15%;
+        min-height: 64px;
+        z-index: 6;
+        background: linear-gradient(180deg, #14201a 0%, #0a100d 38%, #060a08 100%);
+        border-top: 3px solid var(--gold);
+        box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .desk::before {
+        content: "";
+        position: absolute; left: 0; right: 0; top: 3px; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(61,220,116,0.7), transparent);
+      }
+      .desk .desk-name {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        font-size: clamp(17px, 3vw, 30px);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .desk .desk-name .nou { color: var(--gold-bright); }
+      .desk .desk-name .gen { color: var(--green); }
+
+      /* Lower third */
+      .lower-third {
+        position: absolute;
+        left: clamp(14px, 3.5vw, 40px);
+        bottom: calc(15% + 18px);
+        z-index: 7;
+        max-width: min(78vw, 520px);
+      }
+      .lower-third .bar {
+        display: flex;
+        align-items: stretch;
+        filter: drop-shadow(0 12px 26px rgba(0,0,0,0.55));
+      }
+      .lower-third .stripe {
+        width: 10px;
+        background: linear-gradient(180deg, var(--green-bright), var(--green-deep));
+        border-radius: 3px 0 0 3px;
+        flex: none;
+      }
+      .lower-third .plate {
+        background: linear-gradient(100deg, rgba(6, 12, 9, 0.94), rgba(10, 26, 17, 0.88));
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-left: none;
+        border-radius: 0 10px 10px 0;
+        padding: 10px 22px 12px 16px;
+      }
+      .lower-third .name {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: clamp(34px, 6vw, 58px);
+        line-height: 0.95;
+      }
+      .lower-third .role {
+        margin-top: 3px;
+        font-size: clamp(14px, 2.2vw, 18px);
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        white-space: nowrap;
+      }
+      .lower-third .role .sep { color: var(--green); padding: 0 2px; }
+
+      .play-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 8, 7, 0.35);
+        border: 0;
+        width: 100%;
+      }
+      .play-overlay.show { display: flex; }
+      .play-overlay .disc {
+        width: 84px; height: 84px; border-radius: 50%;
+        background: rgba(6, 12, 9, 0.85);
+        border: 2px solid var(--gold);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .play-overlay svg { margin-left: 5px; }
+      .play-overlay:focus-visible { outline: 2px solid var(--green-bright); outline-offset: -2px; }
+
+      /* Control deck */
+      .deck {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px;
+        align-items: end;
+        margin-top: 20px;
+      }
+      .status .status-kicker {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        font-size: 14px;
+        color: var(--green);
+      }
+      .status .status-line {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        font-size: clamp(26px, 4vw, 38px);
+        line-height: 1.08;
+        margin-top: 2px;
+      }
+      .status .status-sub { color: var(--muted); font-size: 15.5px; margin-top: 4px; max-width: 52ch; }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .controls button {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--ink);
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+      }
+      .controls button:hover { border-color: rgba(212, 175, 55, 0.7); }
+      .controls button:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+      .controls button[aria-pressed="true"] {
+        background: linear-gradient(180deg, #173d27, #0c2a1a);
+        border-color: var(--green);
+        color: var(--green-bright);
+        box-shadow: inset 0 0 0 1px rgba(61, 220, 116, 0.35), 0 6px 20px rgba(0,0,0,0.4);
+      }
+      .controls button.pause-btn { border-color: rgba(212, 175, 55, 0.5); color: var(--gold-bright); }
+
+      /* Ticker */
+      .ticker {
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: rgba(10, 15, 12, 0.7);
+        overflow: hidden;
+        display: flex;
+        align-items: stretch;
+      }
+      .ticker .ticker-label {
+        flex: none;
+        background: linear-gradient(180deg, #173d27, #0c2a1a);
+        color: var(--green-bright);
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        padding: 9px 16px;
+        border-right: 1px solid var(--line);
+        z-index: 2;
+      }
+      .ticker .track-wrap { overflow: hidden; flex: 1; display: flex; align-items: center; }
+      .ticker .track {
+        display: flex;
+        gap: 0;
+        white-space: nowrap;
+        animation: scroll 38s linear infinite;
+        will-change: transform;
+      }
+      .ticker .track span {
+        padding: 9px 10px;
+        font-size: 15px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .ticker .track b { color: var(--ink); font-weight: 600; }
+      .ticker .track .pip { color: var(--green); padding: 9px 2px; }
+      @keyframes scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+      .ticker:hover .track { animation-play-state: paused; }
+
+      @media (max-width: 760px) {
+        .stage { aspect-ratio: 4 / 5; max-height: none; }
+        .side-readout { display: none; }
+        .deck { grid-template-columns: 1fr; }
+        .controls { justify-content: stretch; display: grid; grid-template-columns: 1fr 1fr; }
+        .controls button { padding: 13px 10px; }
+        .controls .pause-btn { grid-column: 1 / -1; }
+        .lower-third { bottom: calc(15% + 14px); }
+        .feed-tag { left: 14px; top: 14px; }
+        .clockbox { text-align: left; }
+        .clock { justify-content: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ticker .track { animation: none; }
+        .live-dot { animation: none; }
+        .feed video { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark"><span class="nou">Nou</span><span class="gen">Gen</span> News</div>
+          <div class="desk-label">Kaedra Desk</div>
+        </div>
+        <div class="clockbox">
+          <div class="clock">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="clockTime">--:--:--</span>
+            <span class="zone" id="clockZone">ET</span>
+          </div>
+          <div class="dateline" id="clockDate">New York</div>
+        </div>
+      </header>
+
+      <main>
+        <section class="stage" aria-label="Kaedra desk video feed">
+          <svg class="circuit" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                <path d="M48 0H0V48" fill="none" stroke="rgba(61,220,116,0.07)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="1200" height="675" fill="url(#grid)"/>
+            <g fill="none" stroke="rgba(61,220,116,0.34)" stroke-width="2">
+              <path d="M0 120 H210 L262 172 H430"/>
+              <path d="M0 300 H150 L205 355 H340"/>
+              <path d="M0 520 H240 L300 460 H420"/>
+              <path d="M1200 110 H985 L930 165 H770"/>
+              <path d="M1200 320 H1040 L985 375 H860"/>
+              <path d="M1200 540 H950 L890 480 H780"/>
+              <path d="M120 0 V140 L175 195"/>
+              <path d="M1080 0 V150 L1025 205"/>
+              <path d="M90 675 V540 L150 480"/>
+              <path d="M1110 675 V530 L1050 470"/>
+            </g>
+            <g fill="rgba(125,255,171,0.8)">
+              <circle cx="210" cy="120" r="5"/><circle cx="430" cy="172" r="5"/>
+              <circle cx="150" cy="300" r="5"/><circle cx="340" cy="355" r="5"/>
+              <circle cx="240" cy="520" r="5"/><circle cx="420" cy="460" r="5"/>
+              <circle cx="985" cy="110" r="5"/><circle cx="770" cy="165" r="5"/>
+              <circle cx="1040" cy="320" r="5"/><circle cx="860" cy="375" r="5"/>
+              <circle cx="950" cy="540" r="5"/><circle cx="780" cy="480" r="5"/>
+              <circle cx="120" cy="140" r="5"/><circle cx="1080" cy="150" r="5"/>
+              <circle cx="90" cy="540" r="5"/><circle cx="1110" cy="530" r="5"/>
+            </g>
+            <g fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="2">
+              <path d="M0 205 H120 L168 253 H300"/>
+              <path d="M1200 225 H1075 L1027 273 H900"/>
+              <path d="M0 425 H105 L155 375"/>
+              <path d="M1200 430 H1095 L1045 380"/>
+            </g>
+            <g fill="rgba(242,208,107,0.85)">
+              <circle cx="120" cy="205" r="4"/><circle cx="300" cy="253" r="4"/>
+              <circle cx="1075" cy="225" r="4"/><circle cx="900" cy="273" r="4"/>
+              <circle cx="105" cy="425" r="4"/><circle cx="1095" cy="430" r="4"/>
+            </g>
+          </svg>
+          <div class="stage-glow"></div>
+
+          <div class="feed">
+            <video
+              id="feedVideo"
+              src="assets/kaedra-idle.mp4"
+              poster="assets/kaedra-still.webp"
+              muted
+              loop
+              playsinline
+              preload="auto"
+              aria-label="Kaedra animated desk feed"
+            ></video>
+            <div class="feed-frame"></div>
+          </div>
+
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+
+          <div class="feed-tag"><span class="dot"></span> Desk feed <span class="mode" id="feedMode">Idle</span></div>
+          <div class="side-readout left">Second chair</div>
+          <div class="side-readout right">NouGenAi</div>
+
+          <div class="lower-third">
+            <div class="bar">
+              <div class="stripe"></div>
+              <div class="plate">
+                <div class="name">Kaedra</div>
+                <div class="role">Second chair <span class="sep">/</span> NouGen News</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="desk">
+            <div class="desk-name"><span class="nou">Nou</span><span class="gen">Gen</span> News</div>
+          </div>
+
+          <button class="play-overlay" id="playOverlay" type="button" aria-label="Play desk feed">
+            <span class="disc">
+              <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
+                <path d="M2 2 L28 17 L2 32 Z" fill="#f2d06b"/>
+              </svg>
+            </span>
+          </button>
+        </section>
+
+        <section class="deck">
+          <div class="status" aria-live="polite">
+            <div class="status-kicker" id="statusKicker">Now showing</div>
+            <div class="status-line" id="statusLine">On standby at the desk.</div>
+            <div class="status-sub" id="statusSub">Idle loop running. Pick a feed below and the desk follows.</div>
+          </div>
+          <div class="controls" role="group" aria-label="Desk feed controls">
+            <button type="button" data-mode="idle" aria-pressed="true">Idle</button>
+            <button type="button" data-mode="working" aria-pressed="false">Working</button>
+            <button type="button" data-mode="making" aria-pressed="false">Making Something</button>
+            <button type="button" data-mode="milestone" aria-pressed="false">Milestone</button>
+            <button type="button" class="pause-btn" id="pauseBtn">Pause feed</button>
+          </div>
+        </section>
+
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-label">Desk wire</div>
+          <div class="track-wrap">
+            <div class="track" id="tickerTrack"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      var MODES = {
+        idle: {
+          src: "assets/kaedra-idle.mp4",
+          label: "Idle",
+          line: "On standby at the desk.",
+          sub: "Idle loop running. Pick a feed below and the desk follows."
+        },
+        working: {
+          src: "assets/kaedra-working.mp4",
+          label: "Working",
+          line: "Heads down, on the build.",
+          sub: "Working loop running, headphones on, laptop open."
+        },
+        making: {
+          src: "assets/kaedra-making.mp4",
+          label: "Making Something",
+          line: "Cooking something up.",
+          sub: "Making Something loop running. Energy in the shards, work in progress."
+        },
+        milestone: {
+          src: "assets/kaedra-milestone.mp4",
+          label: "Milestone",
+          line: "Level up. Mark it.",
+          sub: "Milestone loop running. Star out, cape on, win on the board."
+        }
+      };
+
+      var video = document.getElementById("feedVideo");
+      var feedMode = document.getElementById("feedMode");
+      var statusLine = document.getElementById("statusLine");
+      var statusSub = document.getElementById("statusSub");
+      var pauseBtn = document.getElementById("pauseBtn");
+      var playOverlay = document.getElementById("playOverlay");
+      var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-mode]"));
+      var current = "idle";
+      var userPaused = false;
+      var switchToken = 0;
+
+      function tryPlay() {
+        var p = video.play();
+        if (p && p.catch) {
+          p.catch(function () {
+            if (!userPaused) {
+              playOverlay.classList.add("show");
+              pauseBtn.textContent = "Play feed";
+            }
+          });
+        }
+      }
+
+      function setMode(key) {
+        if (!MODES[key]) return;
+        current = key;
+        var mode = MODES[key];
+        buttons.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
+        });
+        feedMode.textContent = mode.label;
+        statusLine.textContent = mode.line;
+        statusSub.textContent = mode.sub;
+        if (video.getAttribute("src") !== mode.src) {
+          var token = ++switchToken;
+          video.classList.add("fading");
+          window.setTimeout(function () {
+            if (token !== switchToken) return;
+            video.src = mode.src;
+            video.load();
+            if (!userPaused) tryPlay();
+            video.classList.remove("fading");
+          }, 220);
+        } else if (!userPaused) {
+          tryPlay();
+        }
+      }
+
+      buttons.forEach(function (b) {
+        b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
+      });
+
+      pauseBtn.addEventListener("click", function () {
+        if (video.paused) {
+          userPaused = false;
+          pauseBtn.textContent = "Pause feed";
+          playOverlay.classList.remove("show");
+          tryPlay();
+        } else {
+          userPaused = true;
+          video.pause();
+          pauseBtn.textContent = "Play feed";
+        }
+      });
+
+      playOverlay.addEventListener("click", function () {
+        userPaused = false;
+        pauseBtn.textContent = "Pause feed";
+        playOverlay.classList.remove("show");
+        tryPlay();
+      });
+
+      video.addEventListener("playing", function () {
+        playOverlay.classList.remove("show");
+        if (!userPaused) pauseBtn.textContent = "Pause feed";
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+        var keys = { "1": "idle", "2": "working", "3": "making", "4": "milestone" };
+        if (keys[e.key]) setMode(keys[e.key]);
+      });
+
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        userPaused = true;
+        video.removeAttribute("autoplay");
+        video.pause();
+        pauseBtn.textContent = "Play feed";
+        playOverlay.classList.add("show");
+      } else {
+        tryPlay();
+      }
+
+      // Warm the other loops so switching is instant.
+      window.addEventListener("load", function () {
+        Object.keys(MODES).forEach(function (key) {
+          if (key === current) return;
+          var v = document.createElement("video");
+          v.preload = "auto";
+          v.muted = true;
+          v.src = MODES[key].src;
+        });
+      });
+
+      // Live clock, America/New_York.
+      var clockTime = document.getElementById("clockTime");
+      var clockZone = document.getElementById("clockZone");
+      var clockDate = document.getElementById("clockDate");
+      var timeFmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        hour: "numeric", minute: "2-digit", second: "2-digit",
+        hour12: true, timeZoneName: "short"
+      });
+      var dateFmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      });
+      function tickClock() {
+        var now = new Date();
+        var parts = timeFmt.formatToParts(now);
+        var h = "", m = "", s = "", dayPeriod = "", zone = "ET";
+        parts.forEach(function (p) {
+          if (p.type === "hour") h = p.value;
+          if (p.type === "minute") m = p.value;
+          if (p.type === "second") s = p.value;
+          if (p.type === "dayPeriod") dayPeriod = p.value;
+          if (p.type === "timeZoneName") zone = p.value;
+        });
+        clockTime.textContent = h + ":" + m + ":" + s + " " + dayPeriod;
+        clockZone.textContent = zone;
+        clockDate.textContent = dateFmt.format(now) + " / New York";
+      }
+      tickClock();
+      (function scheduleClock() {
+        window.setTimeout(function () {
+          tickClock();
+          scheduleClock();
+        }, 1000 - (Date.now() % 1000) + 20);
+      })();
+
+      // Ticker.
+      var items = [
+        "<b>Kaedra</b> second chair, NouGen News",
+        "Desk feed live from the rendered animations",
+        "Chunk check-ins <b>06:20, 10:20, 12:20, 14:20, 16:20, 20:20, 22:20 ET</b>",
+        "Fun stories and the lighter close",
+        "Lead stays with <b>Nou</b>",
+        "Nothing files without the yes",
+        "Mirror over vanity"
+      ];
+      var html = "";
+      for (var r = 0; r < 2; r++) {
+        items.forEach(function (item) {
+          html += "<span>" + item + "</span><span class='pip'>&#9679;</span>";
+        });
+      }
+      document.getElementById("tickerTrack").innerHTML = html;
+    </script>
+  </body>
+</html>

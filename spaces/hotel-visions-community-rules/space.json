@@ -1,0 +1,8 @@
+{
+  "description": "Hotel Visions community rules poster cloned from Dave photo, eight rule cards.",
+  "entry": "index.html",
+  "name": "Hotel Visions Community Rules",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "hotel-visions-community-rules"
+}

@@ -1,0 +1,9 @@
+{
+  "description": "A dressing room wardrobe closet for Kaedra's fashion outfits, where outfit variations can be rendered and saved.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Dressing Room",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "dressing-room"
+}

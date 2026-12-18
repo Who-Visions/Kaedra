@@ -1,0 +1,32 @@
+name: fashion_rail_gating
+title: Fashion Rail Gating
+description: Gate and rail Kaedra, Ember and Zara fashion looks with per girl ledgers, verdict first reporting, pilot tested shared repairs, and dark category tracking across runs.
+category: Creation
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - 89aa16a5
+  - 108cd01e
+  - 42a81862
+  - d8926385
+  - e0da5d50
+  - 54ccd12d
+  - 1699ae73
+  - fd630dd6
+  - message:assistant-msg-2dc03d06-ec6c-7955-0a2d-46b571df7226
+  - message:assistant-msg-e37c5020-18c6-d21a-61ad-ad5ca4aeb097
+  - message:assistant-msg-9cb77c1f-ba3d-2065-6239-d11a8535ef4a
+  - message:assistant-msg-6b349348-4af9-8fe1-77c0-ca3213e0d225
+  - message:assistant-msg-9cd7c56e-0772-65c0-c410-a9441f24f27a
+  - message:assistant-msg-b99297cc-0018-c06a-c68b-df21d8d139b9
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, every fashion run reports per girl seedable delta with verdict first, shows zero cross girl ledger or cooldown contamination, and pilots any shared repair on one slot before rollout. Compiler preflight reads 12 of 12 PASS and ledgers stay namespaced across Kaedra, Ember and Zara. A category dark across two runs is stamped and costed instead of relearned at full ladder price each run, a pending allocation change is asked once, and an approved canary runs as one rotating probe with the freed slots reallocated.
+    window_days: 14
+  needs_review: false
+  rationale: The quattro gated Ember against Kaedra's body with shared ledgers and spent cooldown on the wrong girl, and the fix namespaced ledgers and cooldowns per girl with deltaE against each girl's own manifest frame (89aa16a5, 108cd01e). A repeat flaw across slots was classified as a shared brief flaw needing a named shared variable change (d8926385), and a shared repair cleaned one slot while worsening another, so repairs must be piloted on one slot first (e0da5d50). Rail choice follows verdict not gate score (42a81862), and Kaedra seedable stayed flat at 304 across three runs while flaws grew, so per run seedable delta reporting is the missing signal (54ccd12d). A shared pose usage log collision left Ember cooldown inactive (1699ae73), and wishlist items mixing destiny and watch actions were flagged for action counts (fd630dd6). Skill search found no existing skill covering per girl rail gating, so one narrow managed skill codifies it. Dec 15, 2026 maintenance corrected a stale compiler preflight count of 8 of 8 to the live 12 of 12 PASS and widened the ledger namespace from two girls to Kaedra, Ember and Zara. Dec 16, 2026 swim and lingerie blocked for all three girls through v1 v2 v3 for the fourth straight run under a fourth trend, each run spending up to 18 attempts relearning the same dark columns while a canary proposal waited on the user call and was re-presented after the noon run. The skill now stamps category dark after two such runs, costs the attempts, counts corners and wishlist only on landed slots, asks a pending allocation change once, and defines the approved canary execution without applying it before approval.
+  review_after: 2026-12-31T05:09:00.000000+00:00
+  reviewed_at: 2026-12-17T05:09:00.000000+00:00
+  run_id: sirun_fca03a02546b4792b4030aafa8ee1a13

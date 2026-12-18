@@ -1,0 +1,10 @@
+{
+  "name": "clock-tower-lane-a",
+  "private": true,
+  "type": "module",
+  "description": "Clock Tower Photo Loop cloud leg: R2 presigned upload/pull, Shards-lite log, paywalled gallery (Stripe test mode).",
+  "scripts": {
+    "test": "node --test --no-warnings test/*.test.js && python3 -I -m unittest discover -s py -p 'test_*.py'"
+  },
+  "engines": { "node": ">=22.5" }
+}

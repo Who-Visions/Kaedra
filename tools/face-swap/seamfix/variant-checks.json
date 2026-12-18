@@ -1,0 +1,134 @@
+{
+  "base": {
+    "cos_after": 0.6292,
+    "lab_seam": {
+      "value": 3.26,
+      "p95": 12.62,
+      "face_core_L": 61.1,
+      "flag": false
+    },
+    "lap_ratio": 1.252,
+    "jaw": 0.88,
+    "any_flag": false
+  },
+  "wide-feather": {
+    "cos_after": 0.5917,
+    "lab_seam": {
+      "value": 3.23,
+      "p95": 12.34,
+      "face_core_L": 66.8,
+      "flag": false
+    },
+    "lap_ratio": 0.856,
+    "jaw": 0.858,
+    "any_flag": false
+  },
+  "erode31-blur12": {
+    "cos_after": 0.6292,
+    "lab_seam": {
+      "value": 2.52,
+      "p95": 8.6,
+      "face_core_L": 59.3,
+      "flag": false
+    },
+    "lap_ratio": 1.295,
+    "jaw": 0.847,
+    "any_flag": false
+  },
+  "erode51-blur15": {
+    "cos_after": 0.6145,
+    "lab_seam": {
+      "value": 2.3,
+      "p95": 8.19,
+      "face_core_L": 63.1,
+      "flag": false
+    },
+    "lap_ratio": 0.97,
+    "jaw": 0.828,
+    "any_flag": false
+  },
+  "erode71-blur18": {
+    "cos_after": 0.5702,
+    "lab_seam": {
+      "value": 2.08,
+      "p95": 8.69,
+      "face_core_L": 65.7,
+      "flag": false
+    },
+    "lap_ratio": 0.727,
+    "jaw": 0.871,
+    "any_flag": false
+  },
+  "erode91-blur22": {
+    "cos_after": 0.5038,
+    "lab_seam": {
+      "value": 1.91,
+      "p95": 8.16,
+      "face_core_L": 66.5,
+      "flag": false
+    },
+    "lap_ratio": 0.471,
+    "jaw": 0.911,
+    "any_flag": false
+  },
+  "erode51-blur15-template": {
+    "cos_after": 0.614,
+    "lab_seam": {
+      "value": 2.2,
+      "p95": 8.27,
+      "face_core_L": 63.1,
+      "flag": false
+    },
+    "lap_ratio": 0.986,
+    "jaw": 0.811,
+    "any_flag": false
+  },
+  "base-remap": {
+    "cos_after": 0.6404,
+    "lab_seam": {
+      "value": 2.34,
+      "p95": 8.38,
+      "face_core_L": 57.8,
+      "flag": false
+    },
+    "lap_ratio": 1.68,
+    "jaw": 0.853,
+    "any_flag": false
+  },
+  "erode51-blur15-tone60": {
+    "cos_after": 0.6117,
+    "lab_seam": {
+      "value": 2.29,
+      "p95": 8.07,
+      "face_core_L": 62.0,
+      "flag": false
+    },
+    "lap_ratio": 0.996,
+    "jaw": 0.828,
+    "any_flag": false
+  },
+  "erode71-blur18-tone60": {
+    "cos_after": 0.5688,
+    "lab_seam": {
+      "value": 2.04,
+      "p95": 8.52,
+      "face_core_L": 64.7,
+      "flag": false
+    },
+    "lap_ratio": 0.748,
+    "jaw": 0.87,
+    "any_flag": false
+  },
+  "poisson-erode51": {
+    "cos_after": 0.5628,
+    "lab_seam": {
+      "value": 0.0,
+      "p95": 5.92,
+      "face_core_L": 62.2,
+      "flag": false
+    },
+    "lap_ratio": 1.12,
+    "jaw": 0.837,
+    "any_flag": false
+  }
+}

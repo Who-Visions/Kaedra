@@ -1,0 +1,1525 @@
+{
+  "schema": "kaedra-pose-modules/1",
+  "created": "2026-12-08",
+  "lanes": {
+    "desk": "news desk, second chair, authority over body signal",
+    "carpet": "red carpet and premiere, flash wall",
+    "runway": "runway walk, audience bokeh",
+    "studio": "studio catalog light, garment readability first",
+    "skimpies": "chain set and swim lanes, skin confidence first, coat rack doctrine",
+    "couture": "sculptural couture, architecture you wear",
+    "pool": "poolside, wet wavy hair, golden light"
+  },
+  "expressions": {
+    "authority": "gaze into camera, chin lifted, authoritative, closed confident smile",
+    "confident": "direct gaze, confident smile, inviting the crowd in",
+    "shoulder": "over-shoulder glance, confident smile",
+    "wink": "playful wink at the camera, cheeky grin",
+    "tongue": "wink with tongue playfully out, candid grin",
+    "regal": "chin level, direct gaze, regal calm, soft smile",
+    "sultry": "heavy-lidded gaze, slow sultry smile",
+    "sculptural": "gaze away, profile line, sculptural calm",
+    "warm": "warm open smile, fun and engaging, desk close energy",
+    "smirk": "one-sided smirk, baddie energy, in charge"
+  },
+  "module_count": 29,
+  "modules": [
+    {
+      "name": "Carpet Back Sultry",
+      "code": "k.carpet.over-shoulder.sultry.bikini.be-careful",
+      "pose_id": "carpet-thong-back",
+      "base_family": "over-shoulder",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "sultry",
+      "expression_text": "heavy-lidded gaze, slow sultry smile",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "be careful",
+      "scene": "premiere",
+      "prompt_hint": "back view at the premiere, gold neon backdrop, dark glossy floor, looking back over her shoulder",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "32-thong-back-premiere.png",
+        "mean_confidence": 0.8034,
+        "min_confidence": 0.5982,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#32-thong-back-premiere.png",
+        "fitted_pose_id": "carpet-thong-back",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "32-thong-back-premiere",
+      "notes": "Back view at the Premiere, gold neon behind her, glossy floor underfoot. The thong set from behind, face over the shoulder."
+    },
+    {
+      "name": "Carpet Blazer Stride",
+      "code": "k.carpet.walk.confident.blazer.safe",
+      "pose_id": "carpet-blazer-bikini-walk",
+      "base_family": "walk",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "confident",
+      "expression_text": "direct gaze, confident smile, inviting the crowd in",
+      "wardrobe_lane": "blazer",
+      "outfit_fit": [
+        "blazer",
+        "bikini",
+        "mini-skirt"
+      ],
+      "difficulty": "safe",
+      "scene": "red-carpet",
+      "prompt_hint": "walking the red carpet toward the camera, blazer worn open over a bikini top, mid-stride",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "20-remix-blazer-bikini-carpet.webp",
+        "mean_confidence": 0.9208,
+        "min_confidence": 0.8232,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#20-remix-blazer-bikini-carpet.webp",
+        "fitted_pose_id": "carpet-blazer-bikini-walk",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "20-remix-blazer-bikini-carpet",
+      "notes": "Blazer open over the bikini, mid-stride on the carpet. Layered look in motion: the blazer frames the set."
+    },
+    {
+      "name": "Carpet Front Warm",
+      "code": "k.carpet.standing.warm.gown.safe",
+      "pose_id": "carpet-gown-front",
+      "base_family": "standing",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "warm",
+      "expression_text": "warm open smile, fun and engaging, desk close energy",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "gown",
+        "dress"
+      ],
+      "difficulty": "safe",
+      "scene": "red-carpet",
+      "prompt_hint": "standing on the red carpet facing the camera, arms relaxed, floor-length gown, photographers flashing behind her",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "16-night-gown-golden-globes.png",
+        "mean_confidence": 0.9046,
+        "min_confidence": 0.7664,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#16-night-gown-golden-globes.png",
+        "fitted_pose_id": "carpet-gown-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "16-night-gown-golden-globes",
+      "notes": "Gown front on the carpet, arms relaxed, photographers flashing. The carpet reference frame."
+    },
+    {
+      "name": "Carpet Gown Regal",
+      "code": "k.carpet.standing.regal.gown.safe",
+      "pose_id": "editorial-gown-front",
+      "base_family": "standing",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "regal",
+      "expression_text": "chin level, direct gaze, regal calm, soft smile",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "gown",
+        "dress"
+      ],
+      "difficulty": "safe",
+      "scene": "premiere",
+      "prompt_hint": "standing facing the camera, arms relaxed at her sides, floor-length gown, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "24-remix-premiere-ankle-no-blazer.webp",
+        "mean_confidence": 0.939,
+        "min_confidence": 0.7255,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#24-remix-premiere-ankle-no-blazer.webp",
+        "fitted_pose_id": "editorial-gown-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "24-remix-premiere-ankle-no-blazer",
+      "notes": "Floor-length gown, arms relaxed at the sides, full front view. The gown's line and slit do the work; the pose stays neutral."
+    },
+    {
+      "name": "Carpet Low Shoulder",
+      "code": "k.carpet.low-angle.shoulder.gown.be-careful",
+      "pose_id": "carpet-low-angle-look-back",
+      "base_family": "low-angle",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "low",
+        "camera_height": "low"
+      },
+      "expression": "shoulder",
+      "expression_text": "over-shoulder glance, confident smile",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "gown",
+        "dress"
+      ],
+      "difficulty": "be careful",
+      "scene": "red-carpet",
+      "prompt_hint": "low angle shot from below on the red carpet, she looks back over her shoulder and down at the photographers below",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "25-remix-premiere-ankle-low-angle.webp",
+        "mean_confidence": 0.8302,
+        "min_confidence": 0.611,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#25-remix-premiere-ankle-low-angle.webp",
+        "fitted_pose_id": "carpet-low-angle-look-back",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "25-remix-premiere-ankle-low-angle",
+      "notes": "Low camera on the carpet, gown falling to the floor, she looks back over her shoulder and down at the photographers below."
+    },
+    {
+      "name": "Carpet Tower Shoulder",
+      "code": "k.carpet.low-angle.shoulder.gown.be-careful",
+      "pose_id": "editorial-low-angle-look-back",
+      "base_family": "low-angle",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "low",
+        "camera_height": "low"
+      },
+      "expression": "shoulder",
+      "expression_text": "over-shoulder glance, confident smile",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "gown",
+        "dress"
+      ],
+      "difficulty": "be careful",
+      "scene": "premiere",
+      "prompt_hint": "low angle shot from below, she turns and looks back over her shoulder and down toward the photographer below her",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "25-remix-premiere-ankle-low-angle.webp",
+        "mean_confidence": 0.8302,
+        "min_confidence": 0.611,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#25-remix-premiere-ankle-low-angle.webp",
+        "fitted_pose_id": "editorial-low-angle-look-back",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "25-remix-premiere-ankle-low-angle",
+      "notes": "Low camera from below, figure towering in frame, she turns and looks back over her shoulder and down toward the photographer below."
+    },
+    {
+      "name": "Carpet Train Shoulder",
+      "code": "k.carpet.over-shoulder.shoulder.bikini.be-careful",
+      "pose_id": "carpet-bikini-back-train",
+      "base_family": "over-shoulder",
+      "lane": "carpet",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "shoulder",
+      "expression_text": "over-shoulder glance, confident smile",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini",
+        "gown"
+      ],
+      "difficulty": "be careful",
+      "scene": "red-carpet",
+      "prompt_hint": "back view on the red carpet, sheer train flowing behind her, looking back over her shoulder at the camera",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "19-night-bikini-back-train.png",
+        "mean_confidence": 0.8198,
+        "min_confidence": 0.6175,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#19-night-bikini-back-train.png",
+        "fitted_pose_id": "carpet-bikini-back-train",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "19-night-bikini-back-train",
+      "notes": "Back view on the carpet with the sheer train flowing behind her, head turned to the lens over the shoulder."
+    },
+    {
+      "name": "Couture Reef Runway",
+      "code": "k.couture.standing.regal.gown.safe",
+      "pose_id": null,
+      "base_family": "standing",
+      "lane": "couture",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "regal",
+      "expression_text": "chin level, direct gaze, regal calm, soft smile",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "gown"
+      ],
+      "difficulty": "safe",
+      "scene": "couture",
+      "prompt_hint": null,
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-van-herpen-runway-0-a3f08bf0-b32f-4407-9f3b-3728a0a34eee.webp",
+        "mean_confidence": 0.9096,
+        "min_confidence": 0.7038,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-van-herpen-runway-0-a3f08bf0-b32f-4407-9f3b-3728a0a34eee.webp",
+        "fitted_pose_id": null,
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-van-herpen-runway-0-a3f08bf0-b32f-4407-9f3b-3728a0a34eee.webp",
+      "source_render": null,
+      "notes": "van Herpen sculptural gown, rail look 162, gate 55.0 review, Dave railed it"
+    },
+    {
+      "name": "Desk Emerald Authority",
+      "code": "k.desk.seated.authority.blazer.safe",
+      "pose_id": "studio-seated-dress",
+      "base_family": "seated",
+      "lane": "desk",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "authority",
+      "expression_text": "gaze into camera, chin lifted, authoritative, closed confident smile",
+      "wardrobe_lane": "blazer",
+      "outfit_fit": [
+        "dress",
+        "gown"
+      ],
+      "difficulty": "safe",
+      "scene": "desk",
+      "prompt_hint": "seated, knees together, hands resting in her lap, torso upright, facing the camera",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-desk-wear-tonight-0-a9e0abdf-2c06-4337-b474-7154e4fb6345.webp",
+        "mean_confidence": 0.8096,
+        "min_confidence": 0.4264,
+        "weak_joints": [
+          "left_ankle",
+          "right_ankle"
+        ],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-desk-wear-tonight-0-a9e0abdf-2c06-4337-b474-7154e4fb6345.webp",
+        "fitted_pose_id": "studio-seated-dress",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-desk-wear-tonight-0-a9e0abdf-2c06-4337-b474-7154e4fb6345.webp",
+      "source_render": null,
+      "notes": "emerald jewel-tone blazer over circuitry top, gate 98.1, tonight's desk wear"
+    },
+    {
+      "name": "Desk Seated Warm",
+      "code": "k.desk.seated.warm.dress.safe",
+      "pose_id": "studio-seated-dress",
+      "base_family": "seated",
+      "lane": "desk",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "warm",
+      "expression_text": "warm open smile, fun and engaging, desk close energy",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "dress",
+        "gown"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "seated, knees together, hands resting in her lap, torso upright, facing the camera",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "13-night-dress-studio.png",
+        "mean_confidence": 0.8095,
+        "min_confidence": 0.3418,
+        "weak_joints": [
+          "left_ankle",
+          "right_ankle"
+        ],
+        "reference": "pose-native/measured-keypoints-full.json#13-night-dress-studio.png",
+        "fitted_pose_id": "studio-seated-dress",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "13-night-dress-studio",
+      "notes": "Seated, knees together, hands resting in the lap, torso upright. The seated family: shows how a dress drapes when worn sitting."
+    },
+    {
+      "name": "Pool Back Shoulder",
+      "code": "k.pool.over-shoulder.shoulder.bikini.be-careful",
+      "pose_id": "swimwear-bikini-back",
+      "base_family": "over-shoulder",
+      "lane": "pool",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "shoulder",
+      "expression_text": "over-shoulder glance, confident smile",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "be careful",
+      "scene": "studio",
+      "prompt_hint": "back view in the studio, looking back over her shoulder, swimwear, thigh-highs and heels",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "18-night-bikini-studio.png",
+        "mean_confidence": 0.8995,
+        "min_confidence": 0.7477,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#18-night-bikini-studio.png",
+        "fitted_pose_id": "swimwear-bikini-back",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "18-night-bikini-studio",
+      "notes": "Swimwear back view, head over the shoulder, thigh-highs and heels. Back detail for a bikini set."
+    },
+    {
+      "name": "Pool Front Warm",
+      "code": "k.pool.standing.warm.bikini.safe",
+      "pose_id": "swimwear-poolside-front",
+      "base_family": "standing",
+      "lane": "pool",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "warm",
+      "expression_text": "warm open smile, fun and engaging, desk close energy",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "poolside",
+      "prompt_hint": "standing poolside facing the camera, arms relaxed, wet wavy hair, pool glow",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "01-front-bikini-poolside.png",
+        "mean_confidence": 0.7825,
+        "min_confidence": 0.3652,
+        "weak_joints": [
+          "left_ankle",
+          "right_ankle"
+        ],
+        "reference": "pose-native/measured-keypoints-full.json#01-front-bikini-poolside.png",
+        "fitted_pose_id": "swimwear-poolside-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "01-front-bikini-poolside",
+      "notes": "Poolside front stance, arms relaxed, wet hair, pool glow. The swimwear reference frame."
+    },
+    {
+      "name": "Runway Leather Stride",
+      "code": "k.runway.walk.authority.dress.safe",
+      "pose_id": "editorial-walk",
+      "base_family": "walk",
+      "lane": "runway",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "authority",
+      "expression_text": "gaze into camera, chin lifted, authoritative, closed confident smile",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "gown",
+        "blazer",
+        "bikini",
+        "dress"
+      ],
+      "difficulty": "safe",
+      "scene": "runway",
+      "prompt_hint": "walking toward the camera mid-stride, one leg forward, arms swinging naturally",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-editorial-walk-brief-0-ebaf6630-6b24-43a4-83f0-27b61fb36a2b.webp",
+        "mean_confidence": 0.9222,
+        "min_confidence": 0.8092,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-editorial-walk-brief-0-ebaf6630-6b24-43a4-83f0-27b61fb36a2b.webp",
+        "fitted_pose_id": "editorial-walk",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-editorial-walk-brief-0-ebaf6630-6b24-43a4-83f0-27b61fb36a2b.webp",
+      "source_render": null,
+      "notes": "black leather coat dress, thigh-high boots, gate 95.3, first shot-brief render"
+    },
+    {
+      "name": "Runway Stride Authority",
+      "code": "k.runway.walk.authority.dress.safe",
+      "pose_id": "editorial-walk",
+      "base_family": "walk",
+      "lane": "runway",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "authority",
+      "expression_text": "gaze into camera, chin lifted, authoritative, closed confident smile",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "gown",
+        "blazer",
+        "bikini",
+        "dress"
+      ],
+      "difficulty": "safe",
+      "scene": "red-carpet",
+      "prompt_hint": "walking toward the camera mid-stride, one leg forward, arms swinging naturally",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "20-remix-blazer-bikini-carpet.webp",
+        "mean_confidence": 0.9208,
+        "min_confidence": 0.8232,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#20-remix-blazer-bikini-carpet.webp",
+        "fitted_pose_id": "editorial-walk",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "20-remix-blazer-bikini-carpet",
+      "notes": "Mid-stride walk toward the camera, one leg forward, arms in natural swing. Movement pose: the garment reads in motion."
+    },
+    {
+      "name": "Skimpies Chain Confident",
+      "code": "k.skimpies.standing.confident.bikini.safe",
+      "pose_id": "studio-thong-front",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "confident",
+      "expression_text": "direct gaze, confident smile, inviting the crowd in",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "skimpies",
+      "prompt_hint": "standing facing the camera with hands on hips in a white studio, swimwear, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-chain-bikini-gold-green-0-8be15720-3fbc-440c-b1bf-e4952f59a267.webp",
+        "mean_confidence": 0.9145,
+        "min_confidence": 0.7951,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-chain-bikini-gold-green-0-8be15720-3fbc-440c-b1bf-e4952f59a267.webp",
+        "fitted_pose_id": "studio-thong-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-chain-bikini-gold-green-0-8be15720-3fbc-440c-b1bf-e4952f59a267.webp",
+      "source_render": null,
+      "notes": "gold chain set, green circuitry, gate 99.4"
+    },
+    {
+      "name": "Skimpies Chain Extreme",
+      "code": "k.skimpies.standing.smirk.bikini.be-careful",
+      "pose_id": "studio-thong-front",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "smirk",
+      "expression_text": "one-sided smirk, baddie energy, in charge",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "be careful",
+      "scene": "skimpies",
+      "prompt_hint": "standing facing the camera with hands on hips in a white studio, swimwear, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-chain-bikini-extreme-0-2fb5bb66-9915-4358-a59b-f7ad69c701b3.webp",
+        "mean_confidence": 0.9018,
+        "min_confidence": 0.7661,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-chain-bikini-extreme-0-2fb5bb66-9915-4358-a59b-f7ad69c701b3.webp",
+        "fitted_pose_id": "studio-thong-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-chain-bikini-extreme-0-2fb5bb66-9915-4358-a59b-f7ad69c701b3.webp",
+      "source_render": null,
+      "notes": "layered chains, thigh chains, gate 98.4"
+    },
+    {
+      "name": "Skimpies Crouch Authority",
+      "code": "k.skimpies.crouch.authority.bikini.be-careful",
+      "pose_id": "swimwear-crouch",
+      "base_family": "crouch",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "authority",
+      "expression_text": "gaze into camera, chin lifted, authoritative, closed confident smile",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "be careful",
+      "scene": "studio",
+      "prompt_hint": "crouched low, one knee up and one leg folded under, elbows on her knee, chin lifted, gaze into the camera, swimwear",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "30-night-bikini-vogue-crouch.webp",
+        "mean_confidence": 0.8247,
+        "min_confidence": 0.6649,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#30-night-bikini-vogue-crouch.webp",
+        "fitted_pose_id": "swimwear-crouch",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "30-night-bikini-vogue-crouch",
+      "notes": "Editorial crouch in swimwear: low, sculptural, one knee up. The crouch family applied to a bikini set."
+    },
+    {
+      "name": "Skimpies Front Smirk",
+      "code": "k.skimpies.standing.smirk.bikini.safe",
+      "pose_id": "studio-thong-front",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "smirk",
+      "expression_text": "one-sided smirk, baddie energy, in charge",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing facing the camera with hands on hips in a white studio, swimwear, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "28-night-thong-bikini-gold-front.webp",
+        "mean_confidence": 0.9182,
+        "min_confidence": 0.7622,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#28-night-thong-bikini-gold-front.webp",
+        "fitted_pose_id": "studio-thong-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "28-night-thong-bikini-gold-front",
+      "notes": "Front stance in swimwear, hands on hips, direct gaze. Maximum front readability for a bikini set."
+    },
+    {
+      "name": "Skimpies Gold Front",
+      "code": "k.skimpies.standing.confident.bikini.safe",
+      "pose_id": "swimwear-thong-front",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "confident",
+      "expression_text": "direct gaze, confident smile, inviting the crowd in",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing facing the camera with hands on hips, swimwear with a gold front panel, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "28-night-thong-bikini-gold-front.webp",
+        "mean_confidence": 0.9182,
+        "min_confidence": 0.7622,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#28-night-thong-bikini-gold-front.webp",
+        "fitted_pose_id": "swimwear-thong-front",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "28-night-thong-bikini-gold-front",
+      "notes": "Swimwear front stance, hands on hips, direct gaze. The thong set from the front."
+    },
+    {
+      "name": "Skimpies Hip Grin",
+      "code": "k.skimpies.standing.warm.bikini.safe",
+      "pose_id": "editorial-hands-on-hips",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "warm",
+      "expression_text": "warm open smile, fun and engaging, desk close energy",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "mini-skirt",
+        "bikini",
+        "dress",
+        "gown",
+        "blazer"
+      ],
+      "difficulty": "safe",
+      "scene": "skimpies",
+      "prompt_hint": "standing facing the camera with hands on hips, chin level, direct gaze, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "media-generation-kaedra-skimpies-brief-0-4432dd21-22ed-48a0-b956-fbba9c82a045.webp",
+        "mean_confidence": 0.8852,
+        "min_confidence": 0.7278,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#media-generation-kaedra-skimpies-brief-0-4432dd21-22ed-48a0-b956-fbba9c82a045.webp",
+        "fitted_pose_id": "editorial-hands-on-hips",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/your_files/kaedra-renders/media-generation-kaedra-skimpies-brief-0-4432dd21-22ed-48a0-b956-fbba9c82a045.webp",
+      "source_render": null,
+      "notes": "gold chain set, hand on hip, gate 99.0"
+    },
+    {
+      "name": "Skimpies Tattoo Circuit",
+      "code": "k.skimpies.standing.sultry.bikini.be-careful",
+      "pose_id": null,
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "sultry",
+      "expression_text": "heavy-lidded gaze, slow sultry smile",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "bikini"
+      ],
+      "difficulty": "be careful",
+      "scene": "skimpies",
+      "prompt_hint": null,
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "image-20c4f324.png",
+        "mean_confidence": 0.8977,
+        "min_confidence": 0.7646,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#image-20c4f324.png",
+        "fitted_pose_id": null,
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": "workspace/user/media_library/image/image-20c4f324.png",
+      "source_render": null,
+      "notes": "Dave upload, chain set with thigh tattoo, gate 98.7, Nou called the receipts unanimous"
+    },
+    {
+      "name": "Skimpies Wink Tongue",
+      "code": "k.skimpies.standing.tongue.bikini.safe",
+      "pose_id": "studio-wink-playful",
+      "base_family": "standing",
+      "lane": "skimpies",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "tongue",
+      "expression_text": "wink with tongue playfully out, candid grin",
+      "wardrobe_lane": "bikini",
+      "outfit_fit": [
+        "mini-skirt",
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing facing the camera with hands on hips, winking with her tongue playfully out, cheeky and flirty",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "39-playful-wink-tongue-out.webp",
+        "mean_confidence": 0.8694,
+        "min_confidence": 0.4132,
+        "weak_joints": [
+          "left_ankle",
+          "right_ankle"
+        ],
+        "reference": "pose-native/measured-keypoints-full.json#39-playful-wink-tongue-out.webp",
+        "fitted_pose_id": "studio-wink-playful",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "39-playful-wink-tongue-out",
+      "notes": "Front stance, hands on hips, wink with the tongue playfully out. Candid energy on top of the commercial stance."
+    },
+    {
+      "name": "Studio Back Sculptural",
+      "code": "k.studio.standing.sculptural.gown.safe",
+      "pose_id": "studio-back-full",
+      "base_family": "standing",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "sculptural",
+      "expression_text": "gaze away, profile line, sculptural calm",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "bikini",
+        "dress",
+        "gown"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "full back view facing away from the camera, arms relaxed at her sides, white studio",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "11-night-back-studio.png",
+        "mean_confidence": 0.8299,
+        "min_confidence": 0.513,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#11-night-back-studio.png",
+        "fitted_pose_id": "studio-back-full",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "11-night-back-studio",
+      "notes": "Full back view, face not visible, arms relaxed. Decisive for backless pieces and rear details the front view hides."
+    },
+    {
+      "name": "Studio Back Shoulder",
+      "code": "k.studio.over-shoulder.shoulder.dress.be-careful",
+      "pose_id": "studio-back-over-shoulder",
+      "base_family": "over-shoulder",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "shoulder",
+      "expression_text": "over-shoulder glance, confident smile",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "bikini",
+        "mini-skirt",
+        "dress"
+      ],
+      "difficulty": "be careful",
+      "scene": "studio",
+      "prompt_hint": "back to the camera, looking back over her shoulder at the lens, white studio",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "27-night-mini-skirt-low-angle-over-shoulder.webp",
+        "mean_confidence": 0.8082,
+        "min_confidence": 0.5912,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#27-night-mini-skirt-low-angle-over-shoulder.webp",
+        "fitted_pose_id": "studio-back-over-shoulder",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "27-night-mini-skirt-low-angle-over-shoulder",
+      "notes": "Back to camera, head turned, eyes over the shoulder at the lens. Shows the back of the garment while keeping the face in frame."
+    },
+    {
+      "name": "Studio Crouch Authority",
+      "code": "k.studio.crouch.authority.gown.be-careful",
+      "pose_id": "editorial-vogue-crouch",
+      "base_family": "crouch",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "authority",
+      "expression_text": "gaze into camera, chin lifted, authoritative, closed confident smile",
+      "wardrobe_lane": "gown",
+      "outfit_fit": [
+        "bikini",
+        "dress",
+        "gown",
+        "mini-skirt"
+      ],
+      "difficulty": "be careful",
+      "scene": "studio",
+      "prompt_hint": "high fashion editorial shot, Vogue style, crouched low, one knee up and one leg folded under, elbows resting on her knee, chin lifted, gaze straight into the camera, strong and sculptural",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "30-night-bikini-vogue-crouch.webp",
+        "mean_confidence": 0.8247,
+        "min_confidence": 0.6649,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#30-night-bikini-vogue-crouch.webp",
+        "fitted_pose_id": "editorial-vogue-crouch",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "30-night-bikini-vogue-crouch",
+      "notes": "High-fashion editorial crouch: low, one knee up and one leg folded under, elbows on the knee, chin lifted, gaze into the camera. Sculptural and strong."
+    },
+    {
+      "name": "Studio Crouch Confident",
+      "code": "k.studio.crouch.confident.dress.be-careful",
+      "pose_id": "studio-crouch",
+      "base_family": "crouch",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "confident",
+      "expression_text": "direct gaze, confident smile, inviting the crowd in",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "bikini",
+        "dress"
+      ],
+      "difficulty": "be careful",
+      "scene": "studio",
+      "prompt_hint": "crouched low in a white studio, one knee up and one leg folded under, elbows on her knee, chin lifted, gaze into the camera",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "30-night-bikini-vogue-crouch.webp",
+        "mean_confidence": 0.8247,
+        "min_confidence": 0.6649,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#30-night-bikini-vogue-crouch.webp",
+        "fitted_pose_id": "studio-crouch",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "30-night-bikini-vogue-crouch",
+      "notes": "Studio version of the editorial crouch: same low sculptural shape, cleaner light, garment first."
+    },
+    {
+      "name": "Studio Front Confident",
+      "code": "k.studio.standing.confident.dress.safe",
+      "pose_id": "studio-front-hands-on-hips",
+      "base_family": "standing",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "confident",
+      "expression_text": "direct gaze, confident smile, inviting the crowd in",
+      "wardrobe_lane": "dress",
+      "outfit_fit": [
+        "mini-skirt",
+        "bikini",
+        "dress"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing facing the camera with hands on hips in a white studio, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "26-night-mini-skirt-slit-studio.webp",
+        "mean_confidence": 0.9179,
+        "min_confidence": 0.7612,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#26-night-mini-skirt-slit-studio.webp",
+        "fitted_pose_id": "studio-front-hands-on-hips",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "26-night-mini-skirt-slit-studio",
+      "notes": "The commercial reference stance: front, hands on hips, even light, nothing hidden. First image on the product page."
+    },
+    {
+      "name": "Studio Hips Regal",
+      "code": "k.studio.standing.regal.blazer.safe",
+      "pose_id": "editorial-hands-on-hips",
+      "base_family": "standing",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "regal",
+      "expression_text": "chin level, direct gaze, regal calm, soft smile",
+      "wardrobe_lane": "blazer",
+      "outfit_fit": [
+        "mini-skirt",
+        "bikini",
+        "dress",
+        "gown",
+        "blazer"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing facing the camera with hands on hips, chin level, direct gaze, full-length shot",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "38-night-mini-skirt-front-studio-face-fix.webp",
+        "mean_confidence": 0.9248,
+        "min_confidence": 0.7769,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#38-night-mini-skirt-front-studio-face-fix.webp",
+        "fitted_pose_id": "editorial-hands-on-hips",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "38-night-mini-skirt-front-studio-face-fix",
+      "notes": "Full-length front stance, hands on hips, chin level, direct gaze. The reference editorial stance: maximum garment readability with attitude."
+    },
+    {
+      "name": "Studio Turn Wink",
+      "code": "k.studio.standing.wink.mini-skirt.safe",
+      "pose_id": "editorial-three-quarter-wink",
+      "base_family": "standing",
+      "lane": "studio",
+      "placement": {
+        "flip_x": false,
+        "camera_angle": "eye-level",
+        "camera_height": "eye-level"
+      },
+      "expression": "wink",
+      "expression_text": "playful wink at the camera, cheeky grin",
+      "wardrobe_lane": "mini-skirt",
+      "outfit_fit": [
+        "mini-skirt",
+        "bikini"
+      ],
+      "difficulty": "safe",
+      "scene": "studio",
+      "prompt_hint": "standing three-quarter with one hand on her hip and legs crossed, playful wink at the camera",
+      "binding": {
+        "figure_count": 1,
+        "negative_hints": [
+          "second figure",
+          "lightened skin tone",
+          "wrong face",
+          "extra limbs"
+        ],
+        "conditioning_views": [
+          "skeleton (COCO-17, measured RTMPose 2026-12-08)",
+          "edges (planned)",
+          "depth (planned)",
+          "normal (planned)"
+        ],
+        "gate": "facial parity gate before any rail offer",
+        "identity": "canonical avatar face, deep brown skin, fuller bust, full curves, slim waist"
+      },
+      "measured_keypoints": {
+        "file": "40-playful-wink-three-quarter.png",
+        "mean_confidence": 0.8576,
+        "min_confidence": 0.6736,
+        "weak_joints": [],
+        "reference": "pose-native/measured-keypoints-full.json#40-playful-wink-three-quarter.png",
+        "fitted_pose_id": "editorial-three-quarter-wink",
+        "estimator": "RTMPose (rtmlib Wholebody balanced), 2026-12-08"
+      },
+      "example_render": null,
+      "source_render": "40-playful-wink-three-quarter",
+      "notes": "Body turned three-quarter, one hand on hip, legs crossed, playful wink at the camera. Depth from the turn, charm from the expression."
+    }
+  ]
+}

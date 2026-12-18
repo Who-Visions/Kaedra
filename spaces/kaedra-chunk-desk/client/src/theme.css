@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* Kaedra desk: black, gold, green circuitry. Dark in both system modes,
+   per the desk styling the owner asked for. */
+:root {
+  color-scheme: dark;
+  --bg: #060807;
+  --surface: #0d100e;
+  --surface-2: #121713;
+  --text: #eef3ec;
+  --dim: #93a596;
+  --border: #1e2a20;
+  --accent: #2ee66b;
+  --on-accent: #04140a;
+  --gold: #d4af37;
+  --gold-deep: #8a6d1f;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #060807;
+    --surface: #0d100e;
+    --text: #eef3ec;
+    --dim: #93a596;
+    --border: #1e2a20;
+    --accent: #2ee66b;
+    --on-accent: #04140a;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  body {
+    background:
+      radial-gradient(ellipse 90% 42% at 50% -8%, rgba(46, 230, 107, 0.13), transparent 65%),
+      radial-gradient(ellipse 60% 30% at 88% 0%, rgba(212, 175, 55, 0.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: Archivo, "Helvetica Neue", Arial, system-ui, sans-serif;
+  }
+}
+
+.font-mono-num {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Circuit traces: fine grid plus node dots, kept faint behind panels. */
+.circuit-bg {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(46, 230, 107, 0.16) 1px, transparent 0),
+    linear-gradient(rgba(46, 230, 107, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 230, 107, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px, 56px 56px, 56px 56px;
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker-scroll 46s linear infinite;
+  will-change: transform;
+}
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(46, 230, 107, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(46, 230, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 230, 107, 0); }
+}
+.live-dot {
+  animation: live-pulse 1.8s ease-out infinite;
+}
+
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 0.7s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gold-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+.gold-rule {
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold), #f4e2a0, var(--gold), var(--gold-deep));
+  background-size: 200% 100%;
+  animation: gold-shimmer 5s linear infinite;
+}
+
+@keyframes countdown-tick {
+  0% { transform: translateY(-2px); opacity: 0.65; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.countdown-tick {
+  animation: countdown-tick 0.35s ease-out;
+}
+
+@keyframes verdict-pop {
+  0% { opacity: 0; transform: scale(0.94); }
+  55% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.verdict-pop {
+  animation: verdict-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes awaiting-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.awaiting-pulse {
+  animation: awaiting-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .live-dot, .eq-bar, .rise-in, .gold-rule, .countdown-tick,
+  .verdict-pop, .awaiting-pulse {
+    animation: none;
+  }
+}

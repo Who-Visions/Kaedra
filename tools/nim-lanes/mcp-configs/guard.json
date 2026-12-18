@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "nim-guard": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/guard_lane.py"
+      ],
+      "description": "Guard lane: safety and topic checks."
+    }
+  }
+}

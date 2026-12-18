@@ -1,0 +1,22 @@
+name: universal_dynamic_templates
+title: Universal Dynamic Templates
+description: Build resellable Spaces and product surfaces from one runtime config with generic approval labels and built in review controls, and use it whenever a surface could be rebranded or reused for another subject.
+category: Creation
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:80e639c7-772e-4796-b683-90c988a3d487
+  - message:8ca99786-7d07-48dc-9849-121972c39ab0
+  - message:2e643176-af5e-4eb8-ba58-3aae3a9d5e44
+  - message:d01e57f6-de5d-41ba-991f-2d5be0a174ac
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, every new or revised resellable Space or product surface ships from one runtime config with generic approval labels, built in approve and disapprove controls plus zoom inspect when the user must review items, preserved verdict counts across rebuilds, and a verified config only rebrand, with zero user corrections about missing thumbs, missing zoom, hardcoded names or narrow per subject copies.
+    window_days: 14
+  needs_review: false
+  rationale: 'Four user corrections in one Dec 12 evening sequence show the same build habit failing: review of hundreds of looks was pushed into chat instead of thumbs up and down in the Space (message:80e639c7-772e-4796-b683-90c988a3d487), the room could not zoom or inspect (message:8ca99786-7d07-48dc-9849-121972c39ab0), a personal name was hardcoded through the UI so the rooms could not be resold or rebranded (message:2e643176-af5e-4eb8-ba58-3aae3a9d5e44), and three narrow per subject rooms were built instead of one universal dynamic template despite earlier rulings the user asked to recall (message:d01e57f6-de5d-41ba-991f-2d5be0a174ac). Skill search found no existing skill covering universal runtime config templates or built in review controls, and the four managed skills still inside their measurement windows cover fashion rail gating, news chunk QA, render refusal retry and scheduled run recovery, so this is a distinct narrow method. Listing it in every prompt addresses the recall failure at build time rather than adding another note the builder must remember to search for.'
+  review_after: 2026-12-27T21:28:43.390053+00:00
+  reviewed_at: 2026-12-13T21:28:43.390053+00:00
+  run_id: sirun_2d816b6c09104c1cb0055032df8e359c

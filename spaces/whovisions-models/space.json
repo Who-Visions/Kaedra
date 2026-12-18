@@ -1,0 +1,8 @@
+{
+  "description": "Improved WhoVisions models page with Kaedra featured, model search filters, sets, and Clock Tower paid gallery concept.",
+  "entry": "client/dist/index.html",
+  "name": "WhoVisions Models",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "whovisions-models"
+}

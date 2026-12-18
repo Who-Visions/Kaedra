@@ -1,0 +1,34 @@
+name: nougen_news_chunk_qa
+title: NouGen News Chunk QA
+description: Claim the edition slot and story before building, then verify a NouGen News chunk or short before filing by splitting holds, diffing delivered audio against the corrected script, and checking captions against the picture line by line.
+category: Media
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - e1879afd
+  - 08866ec3
+  - e5973df4
+  - 0736dba9
+  - '63778267'
+  - 2be7dd43
+  - 2a755051
+  - 01a2634f
+  - f2ef1b3b
+  - 822d7714
+  - 0ce8b8a0
+  - dc447d35
+  - message:assistant-msg-cdcef7c5-83c3-7dde-46d6-57217565564a
+  - message:assistant-msg-874cf9e9-601d-77d3-cc85-1f5275ff10ce
+  - message:assistant-msg-d80cfef9-48db-8df5-8686-9868c890aef4
+  - message:assistant-msg-b22d5b09-b9d0-023c-6bd4-55438e96ace8
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, filed news shorts and masters show zero re-renders over stale audio, zero LATE labels that disagree with Drive timestamps, and every HOLD names its axis, owner and next action. No slot files a second AIR package, no already filed story is rebuilt, resolved duplicates leave the open picks, and coverage advances only on verified filing receipts.
+    window_days: 14
+  needs_review: false
+  rationale: Stale facts survived in delivered audio while scripts were corrected, and one chunk was re-rendered three times over the same stale Audio Design line before the audio was re-recorded and ASR verified (0736dba9, e5973df4). A subconscious pass named the missing gate as an ASR diff of delivered audio against the corrected script before filing any short or master (e1879afd), a nightly evolve pass added the caption visual match gate after a mammogram line played over the wrong picture (63778267, 2be7dd43), and a mobile playback failure traced to yuv444p encoding (2a755051, 01a2634f). HOLD splitting into HOLD-RENDER versus HOLD-CONTENT was named after the same incident (08866ec3), HOLD and DO-NOT-AIR checks before filing derivatives were evolved as a skill (0ce8b8a0), vertical seam captions were corrected (f2ef1b3b, 822d7714), and a LATE label was corrected against Drive timestamps (dc447d35). Skill search found no existing skill covering these gates, so one narrow managed skill codifies them together. Dec 16, 2026 two lanes filed different stories as AIR for the same Morning Jan 3 slot, two further builds reused already filed stories and were trashed and replaced, one repeat slipped past a tail truncated slug list, a resolved duplicate kept riding later reports as an open pick, and coverage was reported filed before Drive verification and then corrected. The skill now claims slot and story before building, searches the full filed list by story identity, rechecks before upload, clears resolved collisions, and advances coverage only on verified receipts.
+  review_after: 2026-12-31T05:09:00.000000+00:00
+  reviewed_at: 2026-12-17T05:09:00.000000+00:00
+  run_id: sirun_fca03a02546b4792b4030aafa8ee1a13

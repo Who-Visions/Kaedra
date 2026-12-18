@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "nim-kimi": {
+      "command": "python3",
+      "args": [
+        "/home/hatch/workspace/nim-lanes/kimi_lane.py"
+      ],
+      "description": "Dedicated Kimi K3.1 Pro lane, 1M context, thinking and vision."
+    }
+  }
+}

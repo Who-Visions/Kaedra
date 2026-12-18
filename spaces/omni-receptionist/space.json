@@ -1,0 +1,9 @@
+{
+  "description": "Omni-Receptionist, a native AI receptionist console that books appointments across WhatsApp, Instagram, Messenger, web chat, email, and phone.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Omni-Receptionist",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "omni-receptionist"
+}

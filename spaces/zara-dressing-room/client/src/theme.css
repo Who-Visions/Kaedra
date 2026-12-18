@@ -1,0 +1,94 @@
+/* The model room: romantic Paris boho. Warm plaster walls, blush satin,
+   terracotta desert heat, antique gold. Her palette diverges from
+   Kaedra's circuitry and Ember's black lace by the owner's lock, so this room
+   does not borrow their obsidian and neon. */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: Didot, "Playfair Display", "Bodoni MT", Georgia, serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --blush: #c4748a;
+  --blush-deep: #a34e68;
+  --terracotta: #c05b2e;
+  --gold: #b98a2f;
+  --gold-bright: #d9a441;
+  --plaster: #fbf3ec;
+  --sand: #f3e2d3;
+  --cocoa: #2e1b16;
+  --bg: #fbf3ec;
+  --surface: #fffaf5;
+  --surface-2: #f6e7d8;
+  --text: #2e1b16;
+  --dim: #7a5a4e;
+  --border: #e3c3ae;
+  --accent: #a34e68;
+  --on-accent: #fffaf5;
+  --mirror-frame: #b98a2f;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #211310;
+    --surface: #2e1b16;
+    --surface-2: #3a231b;
+    --text: #f6e7d8;
+    --dim: #c9a68f;
+    --border: #5c3a2c;
+    --accent: #e09bb0;
+    --on-accent: #2e1b16;
+    --blush: #e09bb0;
+    --blush-deep: #e09bb0;
+    --terracotta: #e08a5a;
+    --mirror-frame: #d9a441;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+@keyframes bulb-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes render-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb-dot, .render-shimmer-bar {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "A wardrobe closet for Zara, a virtual model, to browse her looks, render outfit variations, and save railed looks.",
+  "entry": "client/dist/index.html",
+  "name": "Zara Dressing Room",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "zara-dressing-room"
+}

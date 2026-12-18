@@ -1,0 +1,61 @@
+[
+  {
+    "v": 1,
+    "chain": "session/ct-fixture",
+    "seq": 1,
+    "prev": "genesis",
+    "ts": "2026-12-06T21:58:03.000Z",
+    "at": "2026-12-06T21:58:02.000Z",
+    "hop": "transfer",
+    "session": "ct-fixture",
+    "actor": {
+      "kind": "device",
+      "id": "a17"
+    },
+    "object": {
+      "key": "raw/ct-fixture/IMG_1.CR3",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 25165824
+    },
+    "data": {
+      "source": "r6-wifi",
+      "exif": {
+        "camera": "Canon EOS R6",
+        "serial": "unknown",
+        "taken_at": "2026:12:06 16:57:41"
+      },
+      "note": "café ☕ \"quoted\" \u0001"
+    },
+    "entry_hash": "ab1fbf6b60f01fcc94b13e86401c10a93791c591a0360ac35a1c3f0d95bef9b5"
+  },
+  {
+    "v": 1,
+    "chain": "session/ct-fixture",
+    "seq": 2,
+    "prev": "ab1fbf6b60f01fcc94b13e86401c10a93791c591a0360ac35a1c3f0d95bef9b5",
+    "ts": "2026-12-06T21:58:04.000Z",
+    "at": "unknown",
+    "hop": "edit",
+    "session": "ct-fixture",
+    "actor": {
+      "kind": "machine",
+      "id": "phoebus"
+    },
+    "object": {
+      "key": "draft/ct-fixture/IMG_1.jpg",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": "unknown"
+    },
+    "data": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "profile": "v1",
+      "tool": "lightroom-api",
+      "generative": "no",
+      "adjustments": {
+        "exposure": "+0.30",
+        "temp": "5600"
+      }
+    },
+    "entry_hash": "32d9c8eebcddfdcf4acf9b9b2352af7d2c2312b11f27f0c695a0dc383a692290"
+  }
+]
