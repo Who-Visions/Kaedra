@@ -116,13 +116,9 @@ def normalize_item(title, text, url, source, source_weight, published=None):
         m = re.match(r"(\d{4}-\d{2}-\d{2})", published)
         if m and m.group(1) <= today:
             first = m.group(1)
-    key = "|".join([
-        source, garment,
-        silhouettes[0] if silhouettes else "",
-        colors[0] if colors else "",
-        brands[0] if brands else "",
-    ])
-    rid = hashlib.sha1(key.encode()).hexdigest()[:16]
+    rid = record_id(source, garment, silhouettes[0] if silhouettes else None,
+                    colors[0] if colors else None,
+                    brands[0] if brands else None)
     return {
         "id": rid,
         "garment_type": garment,
@@ -188,6 +184,164 @@ def score(mention_count, last_seen, growth_pct, source_weight):
 
 
 # ---------------------------------------------------------------------------
+# Validation on capture. upsert_group() is the only write path, so it checks
+# every record before it touches the database and raises with the full list
+# of problems instead of storing a row nobody can trust later. The rules
+# come from normalize_item() itself and from the rows already stored: a
+# vocabulary garment, a known source, ISO dates in order, an id that really
+# is the hash of its key fields. Checked Dec 18, 2026 against all 13 rows
+# in the live trends.db, read only: every row passes.
+# ---------------------------------------------------------------------------
+class ValidationError(ValueError):
+    """A record failed capture validation. `problems` names every field."""
+
+    def __init__(self, problems):
+        self.problems = list(problems)
+        super().__init__("invalid trend record:\n  " + "\n  ".join(self.problems))
+
+
+RECORD_FIELDS = {"id", "garment_type", "silhouette", "color", "fabric",
+                 "brand_designer", "source", "source_url", "source_title",
+                 "first_seen", "last_seen", "raw"}
+_OPTIONAL_VOCAB = (("silhouette", SILHOUETTES), ("color", COLORS),
+                   ("fabric", FABRICS), ("brand_designer", BRANDS))
+VERDICTS = {"hot", "warm", "cool", "not"}
+
+
+def record_id(source, garment, silhouette, color, brand):
+    key = "|".join([source, garment, silhouette or "", color or "", brand or ""])
+    return hashlib.sha1(key.encode()).hexdigest()[:16]
+
+
+def _date_problems(rec, problems, today=None):
+    today = today or date.today()
+    parsed = {}
+    for field in ("first_seen", "last_seen"):
+        value = rec.get(field)
+        try:
+            parsed[field] = date.fromisoformat(value)
+            if str(parsed[field]) != value:
+                raise ValueError
+        except (TypeError, ValueError):
+            problems.append(f"{field} must be an ISO date YYYY-MM-DD, got {value!r}")
+    if len(parsed) == 2:
+        if parsed["first_seen"] > parsed["last_seen"]:
+            problems.append(f"first_seen {rec['first_seen']} is after "
+                            f"last_seen {rec['last_seen']}")
+        if parsed["last_seen"] > today:
+            problems.append(f"last_seen {rec['last_seen']} is in the future")
+
+
+def _field_problems(rec, problems):
+    """Checks shared by a fresh record and a stored row."""
+    garment = rec.get("garment_type")
+    if garment not in GARMENT_TYPES:
+        problems.append(f"garment_type {garment!r} is not in the garment "
+                        "vocabulary (extend GARMENT_TYPES if it should be)")
+    for field, vocab in _OPTIONAL_VOCAB:
+        value = rec.get(field)
+        if value is not None and value not in vocab:
+            problems.append(f"{field} {value!r} is not in its vocabulary")
+    source = rec.get("source")
+    if source not in ADAPTERS:
+        problems.append(f"source {source!r} is not a known adapter "
+                        f"({', '.join(sorted(ADAPTERS))})")
+    url = rec.get("source_url")
+    if url is not None and not (isinstance(url, str)
+                                and url.startswith(("http://", "https://"))):
+        problems.append(f"source_url must be an http(s) URL or None, got {url!r}")
+    title = rec.get("source_title")
+    if title is not None and not (isinstance(title, str) and title.strip()):
+        problems.append(f"source_title must be non-empty text or None, got {title!r}")
+    if source in ADAPTERS and garment in GARMENT_TYPES:
+        expected = record_id(source, garment, rec.get("silhouette"),
+                             rec.get("color"), rec.get("brand_designer"))
+        if rec.get("id") != expected:
+            problems.append(f"id {rec.get('id')!r} is not the hash of its key "
+                            f"fields ({expected}); the record was edited after "
+                            "normalizing or built by hand")
+
+
+def validate_record(rec, today=None):
+    """One normalized record, or raise ValidationError naming every problem."""
+    if not isinstance(rec, dict):
+        raise ValidationError([f"record must be a dict, got {type(rec).__name__}"])
+    problems = []
+    unknown = sorted(set(rec) - RECORD_FIELDS)
+    missing = sorted(RECORD_FIELDS - set(rec))
+    if unknown:
+        problems.append(f"unknown fields {unknown} (a typo here would be "
+                        "dropped silently by the INSERT)")
+    if missing:
+        problems.append(f"missing fields {missing}")
+    _field_problems(rec, problems)
+    _date_problems(rec, problems, today)
+    raw = rec.get("raw")
+    if not isinstance(raw, dict):
+        problems.append(f"raw must be a dict of the source item, got {raw!r}")
+    else:
+        if set(raw) != {"title", "url", "text", "published"}:
+            problems.append(f"raw must carry exactly title/url/text/published, "
+                            f"got {sorted(raw)}")
+        if not isinstance(raw.get("text"), str):
+            problems.append("raw.text must be text (empty is fine)")
+    if problems:
+        raise ValidationError(problems)
+    return rec
+
+
+def validate_group(group, source_weight, schema_version):
+    """A whole upsert: records plus the run-level numbers that get stored."""
+    problems = []
+    if not isinstance(group, list) or not group:
+        raise ValidationError(["group must be a non-empty list of records"])
+    for i, rec in enumerate(group):
+        try:
+            validate_record(rec)
+        except ValidationError as e:
+            problems += [f"record {i}: {p}" for p in e.problems]
+    ids = {r.get("id") for r in group if isinstance(r, dict)}
+    if len(ids) > 1:
+        problems.append(f"group mixes {len(ids)} ids {sorted(str(i) for i in ids)}; "
+                        "group_records() groups by id, so this group was built wrong")
+    if isinstance(source_weight, bool) or not isinstance(source_weight, (int, float)) \
+            or not 0 < source_weight <= 1:
+        problems.append(f"source_weight must be a number in (0, 1], got {source_weight!r}")
+    if isinstance(schema_version, bool) or not isinstance(schema_version, int) \
+            or schema_version < 1:
+        problems.append(f"schema_version must be a positive int, got {schema_version!r} "
+                        "(0 usually means migrate() never ran)")
+    if problems:
+        raise ValidationError(problems)
+    return group
+
+
+def validate_row(row):
+    """A stored row, for auditing data that is already in the database."""
+    row = dict(row)
+    problems = []
+    _field_problems(row, problems)
+    _date_problems(row, problems)
+    if row.get("verdict") not in VERDICTS:
+        problems.append(f"verdict {row.get('verdict')!r} is not one of {sorted(VERDICTS)}")
+    hot = row.get("hot_score")
+    if not isinstance(hot, (int, float)) or not 0 <= hot <= 100:
+        problems.append(f"hot_score must be 0-100, got {hot!r}")
+    mentions = row.get("mention_count")
+    if not isinstance(mentions, int) or isinstance(mentions, bool) or mentions < 1:
+        problems.append(f"mention_count must be a positive int, got {mentions!r}")
+    for field in ("raw_json", "social_signals_json"):
+        if row.get(field) is not None:
+            try:
+                json.loads(row[field])
+            except (TypeError, ValueError):
+                problems.append(f"{field} is not valid JSON")
+    if problems:
+        raise ValidationError(problems)
+    return row
+
+
+# ---------------------------------------------------------------------------
 # Store: migrations + upserts + FTS5 search.
 # ---------------------------------------------------------------------------
 class BlockedError(RuntimeError):
@@ -223,7 +377,12 @@ class Store:
         return len(rows)
 
     def upsert_group(self, group, source_weight, schema_version):
-        """group: list of normalized items sharing one id. One run's worth."""
+        """group: list of normalized items sharing one id. One run's worth.
+
+        Validates before it touches the database, so a malformed record
+        fails here with the fields named instead of landing as a row.
+        """
+        validate_group(group, source_weight, schema_version)
         first = group[0]
         run_count = len(group)
         cur = self.conn.cursor()
