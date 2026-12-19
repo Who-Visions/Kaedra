@@ -94,6 +94,12 @@ Thumbs.db
 # Debug scripts (may contain secrets)
 debug_*.py
 test_*.py
+# ...but a test suite in a tests/ directory is not a debug script. This
+# blanket rule silently kept the pose-compiler suite out of the repo
+# (Dec 18, 2026 sweep); suites that did land were force-added by hand.
+!tests/test_*.py
+!tools/**/tests/test_*.py
+!tools/nougen-clock-tower-loop/py/test_*.py
 verify_*.py
 .env
 .env.*

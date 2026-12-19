@@ -21,3 +21,8 @@ Loose tool work from Kaedra's box, gathered Dec 18, 2026. Code and docs only: mo
 
 ## Tests, Dec 18, 2026
 Wording 23, color 13, location 13, pose-engine 13, clock-tower 9 JS + 8 Python, all passing, plus a compile pass over every Python file. Tools that need models, a GPU, Ollama or a stored connector key were not run live here, and their READMEs say so.
+
+## Validation on capture and the test runner, Dec 18, 2026
+`python3 tools/run_tests.py` runs every offline suite and fails a suite that collects zero tests, because that is exactly how 23 tests sat unrun: three suites used plain `test_*` functions unittest could not see, the pose-compiler suite had `unittest.main()` halfway down the file, and the root `.gitignore` blanket-ignored `test_*.py`, so that suite never reached the repo. Suites under `tools/*/tests` get picked up automatically. Rust and node suites say NOT RUN when the toolchain is missing instead of staying quiet.
+
+Fashion trends and B-roll manifests now validate at the write instead of after it. `Store.upsert_group()` rejects a malformed trend record with every bad field named and touches nothing; `broll-clean/checker.py` gained `write_manifest()`, which build scripts should call in place of `json.dumps` plus a checker run afterwards. Both were checked read only against the real data first: all 13 trend rows pass, and 453 of 454 filed manifests pass, with the one failure carrying a real misspelled field no rule ever read.

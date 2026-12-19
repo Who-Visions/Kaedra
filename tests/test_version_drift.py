@@ -48,6 +48,21 @@ def test_api_and_engine_derive():
     assert "from kaedra.core.version import __version__" in (ROOT/"kaedra/api/main.py").read_text()
     assert "ENGINE_VERSION = STORY_ENGINE_VERSION" in (ROOT/"kaedra/story/engine.py").read_text()
 
+
+def load_tests(loader, tests, pattern):
+    """Make the plain test_* functions visible to unittest.
+
+    Without this, `python3 -m unittest` collects zero tests from this
+    file and reports NO TESTS RAN, which reads like a pass in a log.
+    pytest still collects the functions directly.
+    """
+    import unittest
+    suite = unittest.TestSuite(tests)
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            suite.addTest(unittest.FunctionTestCase(fn))
+    return suite
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

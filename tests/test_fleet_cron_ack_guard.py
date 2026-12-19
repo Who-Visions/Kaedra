@@ -36,3 +36,18 @@ def test_ordinary_message_is_not_acked():
 def test_reply_targets_the_node_not_the_lane_label():
     assert w._sender_node("whoart-claude") == "whoart"
     assert w._sender_node("nougen-blade") == "blade"
+
+
+def load_tests(loader, tests, pattern):
+    """Make the plain test_* functions visible to unittest.
+
+    Without this, `python3 -m unittest` collects zero tests from this
+    file and reports NO TESTS RAN, which reads like a pass in a log.
+    pytest still collects the functions directly.
+    """
+    import unittest
+    suite = unittest.TestSuite(tests)
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            suite.addTest(unittest.FunctionTestCase(fn))
+    return suite
