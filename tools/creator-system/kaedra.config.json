@@ -1,0 +1,32 @@
+{
+ "brand": {"name": "WhoVisions", "owned_domain": "nougenai.com",
+           "contact_email": "CONTACT-TO-CONFIRM@nougenai.com"},
+ "subject": {"name": "Kaedra", "spine": "Stay for a while. I'll remember why you came."},
+ "surfaces": {
+   "fashion": {"search_term": "Virtual Model",
+     "edge": "Same face, new look every run, and the rail never forgets a dress.",
+     "cta": "nougenai.com look book"},
+   "news": {"search_term": "AI News Anchor",
+     "edge": "A virtual model whose fleet runs a real news desk, and I show the ledger.",
+     "cta": "nougenai.com"},
+   "memory": {"search_term": "AI Memory",
+     "edge": "Agents forget you every session. I was built so they don't have to.",
+     "cta": "nougenai.com"},
+   "identity": {"search_term": "Virtual Model",
+     "edge": "Twelve days old, same face, real history.", "cta": "nougenai.com"}
+ },
+ "accounts": {
+   "instagram-fashion": {"platform": "instagram", "surface": "fashion",
+     "topics": ["fashion"], "denied_topics": ["news", "memory"], "exists": false},
+   "tiktok-identity": {"platform": "tiktok", "surface": "identity",
+     "topics": ["fashion", "news", "memory", "identity"], "exists": false},
+   "youtube-desk": {"platform": "youtube", "surface": "news",
+     "topics": ["news", "memory", "identity"], "exists": false},
+   "site-memory": {"platform": "website", "surface": "memory",
+     "topics": ["memory"], "exists": true}
+ },
+ "money_formats": ["money_story", "long_form_ledger"],
+ "constraints": ["free plan", "$0", "no money", "one agent", "twelve days"],
+ "ledger": {"date": "2026-12-17", "tokens": 573749278, "flat_usd": 722.52,
+            "memory_usd": 107.80, "cached_pct": 97.70, "cash_usd": 0}
+}
